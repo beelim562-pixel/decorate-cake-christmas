@@ -190,15 +190,34 @@
       max-width: min(92vw, 360px);
       text-align: center;
       font-weight: 800;
-      font-size: 18px;
-      line-height: 1.45;
-      color: #2c2416;
+      font-size: 20px;
+      line-height: 1.5;
     }
+    .note.from { margin-top: 6px; font-size: 18px; }
     .tw {
       opacity: 0;
-      display: inline;
+      display: inline-block;
+      animation: none;
     }
-    .tw.on { opacity: 1; }
+    .tw.on {
+      opacity: 1;
+      background: linear-gradient(90deg, var(--spark), #fff8d6, var(--spark), #ffe38a, var(--spark));
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 5px var(--spark));
+      animation: shine 1.4s linear infinite, wiggle .7s ease-in-out infinite;
+    }
+    @keyframes shine {
+      from { background-position: 0% 50%; }
+      to { background-position: 220% 50%; }
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-3px) rotate(2deg); }
+    }
   </style>
 </head>
 <body>
@@ -221,7 +240,8 @@
         <div class="wax"></div>
       </button>
     </div>
-    <p class="note" id="note"></p>
+    <p class="note" id="noteTo"></p>
+    <p class="note from" id="noteFrom"></p>
     <button class="again" id="again" type="button">Open again</button>
     <a class="make" id="make" href="index.html">create my card</a>
   </div>
@@ -239,13 +259,13 @@
     function loadData() {
       const q = new URLSearchParams(location.search).get("c") || "";
       const raw = q || (location.hash || "").replace(/^#/, "");
-      if (!raw) return { n: "", m: "", p: [], s: [], k: [] };
+      if (!raw) return { n: "", t: "", f: "", c: 0, p: [], s: [], k: [] };
       try {
         let b64 = decodeURIComponent(raw).replace(/-/g, "+").replace(/_/g, "/");
         while (b64.length % 4) b64 += "=";
         return JSON.parse(decodeURIComponent(escape(atob(b64))));
       } catch (e) {
-        return { n: "", m: "", p: [], s: [], k: [] };
+        return { n: "", t: "", f: "", c: 0, p: [], s: [], k: [] };
       }
     }
 
@@ -348,34 +368,44 @@
       document.getElementById("by").textContent = "by: " + ((data.n || "").trim() || "____");
     }
 
+    const FONT_COLORS = ["#f0c36a", "#e23b3b", "#2f8f4e", "#ffffff", "#f08ab0"];
     const data = loadData();
     const env = document.getElementById("env");
     const again = document.getElementById("again");
     const make = document.getElementById("make");
     const hint = document.getElementById("hint");
     const bgm = document.getElementById("bgm");
-    const note = document.getElementById("note");
+    const noteTo = document.getElementById("noteTo");
+    const noteFrom = document.getElementById("noteFrom");
     let typeTimer = 0;
+    const spark = FONT_COLORS[data.c || 0] || FONT_COLORS[0];
+    document.documentElement.style.setProperty("--spark", spark);
 
     function clearType() {
       if (typeTimer) {
         clearTimeout(typeTimer);
         typeTimer = 0;
       }
-      note.innerHTML = "";
+      noteTo.innerHTML = "";
+      noteFrom.innerHTML = "";
     }
 
-    function typeMessage(text) {
-      clearType();
-      const msg = (text || "").trim();
-      if (!msg) return;
-      Array.from(msg).forEach((ch) => {
+    function fillChars(el, text) {
+      Array.from(text || "").forEach((ch) => {
         const s = document.createElement("span");
         s.className = "tw";
         s.textContent = ch === " " ? "\u00a0" : ch;
-        note.appendChild(s);
+        el.appendChild(s);
       });
-      const chars = note.querySelectorAll(".tw");
+    }
+
+    function typeMessage() {
+      clearType();
+      const to = (data.t || data.m || "").trim();
+      const from = (data.f || "").trim();
+      fillChars(noteTo, to);
+      fillChars(noteFrom, from);
+      const chars = Array.from(document.querySelectorAll(".tw"));
       let i = 0;
       function step() {
         if (i >= chars.length) return;
@@ -385,7 +415,7 @@
         const wait = /[.,!?]/.test(ch) ? 180 : 48;
         typeTimer = setTimeout(step, wait);
       }
-      typeTimer = setTimeout(step, 280);
+      if (chars.length) typeTimer = setTimeout(step, 280);
     }
 
     env.addEventListener("click", () => {
@@ -399,7 +429,7 @@
         const base = document.querySelector("img.base");
         if (base && !base.complete) base.onload = () => render(data);
         render(data);
-        typeMessage(data.m);
+        typeMessage();
       }, 720);
     });
     again.onclick = () => {

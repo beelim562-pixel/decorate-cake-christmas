@@ -92,7 +92,6 @@
     #save { background: #c45c4a; color: #fff; }
     #wa { background: #25D366; color: #fff; }
     #nameBtn { background: #4a6fa5; color: #fff; }
-    #msgBtn { background: #6b4c9a; color: #fff; }
     #cardBtn { background: #9b3a3a; color: #fff; }
     .stage {
       flex: 1;
@@ -313,24 +312,54 @@
     }
     .credit { font-size: 11px; color: #e8d5c4; max-width: 90%; }
     .designed { font-size: 12px; color: #e8d5c4; margin: 8px 0 0; font-weight: 700; }
-    .msgbar {
-      display: flex;
-      gap: 8px;
+    .pop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(20,10,6,.72);
       align-items: center;
-      padding: 8px 12px 10px;
-      background: #241714;
+      justify-content: center;
+      padding: 16px;
     }
-    .msgbar span { font-size: 13px; font-weight: 800; white-space: nowrap; }
-    .msgbar input {
-      flex: 1;
-      min-width: 0;
+    .pop.show { display: flex; }
+    .pop .box {
+      width: min(92vw, 420px);
+      background: #f4e6d4;
+      color: #2a1c16;
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .pop h2 { margin: 0 0 12px; font-size: 22px; }
+    .pop label { display: block; font-weight: 800; margin: 10px 0 6px; }
+    .pop input {
+      width: 100%;
       border: 0;
       border-radius: 12px;
-      padding: 12px 10px;
+      padding: 12px;
       font: inherit;
       font-weight: 800;
       font-size: 16px;
+      background: #fff;
     }
+    .pop .row { display: flex; gap: 10px; margin-top: 14px; }
+    .pop .row button { flex: 1; }
+    .pop button {
+      border: 0;
+      border-radius: 14px;
+      padding: 14px;
+      font: inherit;
+      font-weight: 800;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    #msgYes, #msgSend { background: #2f8f4e; color: #fff; }
+    #msgNo, #msgSkip { background: #d9cbb6; color: #2a1c16; }
+    .swatch {
+      width: 44px; height: 44px; border-radius: 50%; border: 3px solid transparent; cursor: pointer;
+    }
+    .swatch.on { border-color: #2a1c16; }
+    .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -359,6 +388,28 @@
     <button id="mHome" type="button">Home</button>
   </div>
   <div id="toast"></div>
+  <div class="pop" id="askMsg">
+    <div class="box">
+      <h2>Do you want to add a message?</h2>
+      <div class="row">
+        <button id="msgYes" type="button">Yes</button>
+        <button id="msgNo" type="button">No</button>
+      </div>
+    </div>
+  </div>
+  <div class="pop" id="editMsg">
+    <div class="box">
+      <h2>Your message</h2>
+      <label>To 上款 <input id="msgTo" maxlength="40" placeholder="Dear Mum" autocomplete="off"></label>
+      <label>From 下款 <input id="msgFrom" maxlength="40" placeholder="Love, Amy" autocomplete="off"></label>
+      <label>Colour</label>
+      <div class="swatches" id="swatches"></div>
+      <div class="row">
+        <button id="msgSend" type="button">Send</button>
+        <button id="msgSkip" type="button">No message</button>
+      </div>
+    </div>
+  </div>
   <div class="wrap">
     <aside>
       <h1>Decorate a Cake</h1>
@@ -397,12 +448,7 @@
         <button id="save" type="button">Save photo</button>
         <button id="wa" type="button">WhatsApp</button>
         <button id="nameBtn" type="button">Name</button>
-        <button id="msgBtn" type="button">Message</button>
         <button id="cardBtn" type="button">Send card</button>
-      </div>
-      <div class="msgbar">
-        <span>Message</span>
-        <input id="xmasMsg" maxlength="80" placeholder="Merry Christmas" autocomplete="off">
       </div>
       <div class="stage" id="stage">
         <img id="cake" src="img/cake.png" alt="cake">
@@ -933,11 +979,6 @@
       inp.focus();
       inp.select();
     };
-    document.getElementById("msgBtn").onclick = () => {
-      const inp = document.getElementById("xmasMsg");
-      inp.focus();
-      inp.select();
-    };
 
     const ITEM_IDS = Object.keys(ITEMS);
     const SAUCE_IDS = ["cream", "chocolate", "strawberry"];
@@ -984,7 +1025,13 @@
             Math.round((b.sh / cr.width) * 1000)
           ];
         });
-      return { n: (document.getElementById("byname").value || "").trim(), m: (document.getElementById("xmasMsg").value || "").trim().slice(0, 80), p, s, k };
+      return {
+        n: (document.getElementById("byname").value || "").trim(),
+        t: (document.getElementById("msgTo").value || "").trim().slice(0, 40),
+        f: (document.getElementById("msgFrom").value || "").trim().slice(0, 40),
+        c: msgColor,
+        p, s, k
+      };
     }
 
     async function shortLink(longUrl) {
@@ -996,7 +1043,24 @@
       return longUrl;
     }
 
-    document.getElementById("cardBtn").onclick = async () => {
+    const FONT_COLORS = ["#f0c36a", "#e23b3b", "#2f8f4e", "#ffffff", "#f08ab0"];
+    let msgColor = 0;
+    FONT_COLORS.forEach((col, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "swatch" + (i === 0 ? " on" : "");
+      b.style.background = col;
+      b.onclick = () => {
+        msgColor = i;
+        document.querySelectorAll(".swatch").forEach((x) => x.classList.remove("on"));
+        b.classList.add("on");
+      };
+      document.getElementById("swatches").appendChild(b);
+    });
+
+    async function sendCardLink() {
+      document.getElementById("askMsg").classList.remove("show");
+      document.getElementById("editMsg").classList.remove("show");
       const json = JSON.stringify(packCard());
       const hash = btoa(unescape(encodeURIComponent(json))).replace(/=+$/, "");
       const longUrl = new URL("card.html", location.href).href.split("?")[0].split("#")[0] + "?c=" + encodeURIComponent(hash);
@@ -1018,7 +1082,27 @@
         toast(url);
       }
       window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+    }
+
+    document.getElementById("cardBtn").onclick = () => {
+      document.getElementById("askMsg").classList.add("show");
     };
+    document.getElementById("msgNo").onclick = () => {
+      document.getElementById("msgTo").value = "";
+      document.getElementById("msgFrom").value = "";
+      sendCardLink();
+    };
+    document.getElementById("msgSkip").onclick = () => {
+      document.getElementById("msgTo").value = "";
+      document.getElementById("msgFrom").value = "";
+      sendCardLink();
+    };
+    document.getElementById("msgYes").onclick = () => {
+      document.getElementById("askMsg").classList.remove("show");
+      document.getElementById("editMsg").classList.add("show");
+      document.getElementById("msgTo").focus();
+    };
+    document.getElementById("msgSend").onclick = () => sendCardLink();
 
     document.getElementById("save").onclick = () => {
       const a = document.createElement("a");
