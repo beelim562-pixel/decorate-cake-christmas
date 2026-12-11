@@ -11,24 +11,39 @@
       font-family: ui-sans-serif, system-ui, "PingFang HK", sans-serif;
       background: linear-gradient(165deg, #e8dfd0, #d4c4ae);
       color: #2c2416;
-      overflow: hidden;
+      overflow: auto;
     }
     .stage {
       min-height: 100%;
-      display: grid;
-      place-items: center;
-      padding: 24px 16px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 16px 16px 28px;
+      gap: 12px;
     }
-    .hint { text-align: center; margin: 0 0 16px; font-weight: 800; }
+    .hint { text-align: center; margin: 0; font-weight: 800; }
+    .hold {
+      position: relative;
+      width: min(92vw, 360px);
+      height: min(72vh, 520px);
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
     .env {
-      width: min(92vw, 380px);
-      aspect-ratio: 5 / 3.4;
+      width: 100%;
+      aspect-ratio: 5 / 3.2;
       position: relative;
       border: 0;
       background: #d9cbb6;
       box-shadow: 0 18px 40px rgba(44,36,22,.25);
       cursor: pointer;
       padding: 0;
+      overflow: visible;
+      flex: 0 0 auto;
     }
     .env .flap {
       position: absolute;
@@ -58,31 +73,36 @@
     }
     .letter {
       position: absolute;
-      left: 8%; right: 8%;
-      bottom: 18%;
-      height: 0;
-      background: #f4efe6;
+      left: 7%;
+      right: 7%;
+      bottom: 22%;
+      height: 12%;
+      background: #6e4a3a;
       overflow: hidden;
       z-index: 1;
-      transition: height .7s .15s ease, bottom .7s .15s ease;
+      opacity: 0;
+      pointer-events: none;
+      transition: height .7s ease, bottom .7s ease, opacity .3s;
     }
     .env.open .letter {
-      height: 220%;
-      bottom: 8%;
+      height: 210%;
+      bottom: 28%;
       z-index: 5;
-      box-shadow: 0 10px 24px rgba(0,0,0,.2);
+      opacity: 1;
+      box-shadow: 0 10px 24px rgba(0,0,0,.25);
     }
     .cakebox {
       position: relative;
       width: 100%;
-      aspect-ratio: 1 / 1.05;
+      height: 100%;
       background: #6e4a3a;
       overflow: hidden;
     }
     .cakebox img.base {
       position: absolute;
-      left: 50%; top: 52%;
-      width: 78%;
+      left: 50%;
+      top: 46%;
+      width: 86%;
       transform: translate(-50%, -50%);
       pointer-events: none;
     }
@@ -114,12 +134,13 @@
       color: #f4efe6;
     }
     .again.show { display: block; }
+    .again { margin: 0; }
   </style>
 </head>
 <body>
   <div class="stage">
-    <div>
-      <p class="hint" id="hint">Tap the envelope</p>
+    <p class="hint" id="hint">Tap the envelope</p>
+    <div class="hold">
       <button class="env" id="env" type="button">
         <div class="letter">
           <div class="cakebox" id="box">
@@ -148,10 +169,11 @@
     const SPRINKLE_COLORS = ["#e23b3b","#2f8f4e","#f4d35e","#fff7e8","#4aa3df","#f08ab0","#d4a017"];
 
     function loadData() {
-      const raw = (location.hash || "").replace(/^#/, "");
+      const q = new URLSearchParams(location.search).get("c") || "";
+      const raw = q || (location.hash || "").replace(/^#/, "");
       if (!raw) return { n: "", p: [], s: [], k: [] };
       try {
-        let b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
+        let b64 = decodeURIComponent(raw).replace(/-/g, "+").replace(/_/g, "/");
         while (b64.length % 4) b64 += "=";
         return JSON.parse(decodeURIComponent(escape(atob(b64))));
       } catch (e) {
@@ -258,7 +280,7 @@
       env.classList.add("open");
       hint.textContent = data.n ? ("A cake from " + data.n) : "A cake for you";
       again.classList.add("show");
-      requestAnimationFrame(() => render(data));
+      setTimeout(() => render(data), 720);
     });
     again.onclick = () => {
       env.classList.remove("open");

@@ -858,7 +858,7 @@
     document.getElementById("cardBtn").onclick = async () => {
       const json = JSON.stringify(packCard());
       const hash = btoa(unescape(encodeURIComponent(json))).replace(/=+$/, "");
-      const longUrl = new URL("card.html", location.href).href.split("#")[0] + "#" + hash;
+      const longUrl = new URL("card.html", location.href).href.split("?")[0].split("#")[0] + "?c=" + encodeURIComponent(hash);
       toast("Making link…");
       const url = await shortLink(longUrl);
       const msg = url + "\nA card for you";
