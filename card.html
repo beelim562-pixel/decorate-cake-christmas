@@ -48,20 +48,31 @@
       flex-direction: column;
       transition: height .7s ease, bottom .7s ease, opacity .3s;
     }
+    .env.open {
+      aspect-ratio: auto;
+      height: auto;
+      overflow: visible;
+    }
+    .env.open .flap,
+    .env.open .front,
+    .env.open .wax { opacity: 0; pointer-events: none; }
     .env.open .letter {
-      height: 168%;
-      bottom: 42%;
-      left: 4%;
-      right: 4%;
-      z-index: 5;
+      position: relative;
+      left: 0;
+      right: 0;
+      bottom: auto;
+      width: 100%;
+      height: auto;
       opacity: 1;
+      overflow: visible;
+      z-index: 5;
       box-shadow: 0 10px 24px rgba(0,0,0,.25);
     }
     .paper {
       display: none;
       width: auto;
-      margin: 8px 8px 0;
-      padding: 10px 12px;
+      margin: 10px 10px 0;
+      padding: 12px 12px 14px;
       background: repeating-linear-gradient(#fffaf2 0 24px, #ead9c4 24px 25px);
       border: 1px solid #d4c2a8;
       box-shadow: inset 0 0 0 4px #f4e8d6;
@@ -76,6 +87,12 @@
       flex: 1;
       min-height: 0;
       background: #6e4a3a;
+      overflow: hidden;
+    }
+    .env.open .cakebox {
+      flex: none;
+      aspect-ratio: 1 / 1.02;
+      height: auto;
       overflow: hidden;
     }
     .env {
@@ -119,8 +136,8 @@
     .cakebox img.base {
       position: absolute;
       left: 50%;
-      top: 48%;
-      width: 94%;
+      top: 50%;
+      width: 90%;
       transform: translate(-50%, -50%);
       pointer-events: none;
     }
