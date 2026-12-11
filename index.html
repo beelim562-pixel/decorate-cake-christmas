@@ -92,6 +92,7 @@
     #save { background: #c45c4a; color: #fff; }
     #wa { background: #25D366; color: #fff; }
     #nameBtn { background: #4a6fa5; color: #fff; }
+    #msgBtn { background: #6b4c9a; color: #fff; }
     #cardBtn { background: #9b3a3a; color: #fff; }
     .stage {
       flex: 1;
@@ -312,17 +313,23 @@
     }
     .credit { font-size: 11px; color: #e8d5c4; max-width: 90%; }
     .designed { font-size: 12px; color: #e8d5c4; margin: 8px 0 0; font-weight: 700; }
-    .msgbox { display: block; margin: 10px 0 12px; font-size: 13px; color: #e8d5c4; font-weight: 700; }
-    .msgbox textarea {
-      width: 100%;
-      margin-top: 6px;
-      min-height: 64px;
+    .msgbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 12px 10px;
+      background: #241714;
+    }
+    .msgbar span { font-size: 13px; font-weight: 800; white-space: nowrap; }
+    .msgbar input {
+      flex: 1;
+      min-width: 0;
       border: 0;
       border-radius: 12px;
-      padding: 10px;
+      padding: 12px 10px;
       font: inherit;
-      font-weight: 700;
-      resize: none;
+      font-weight: 800;
+      font-size: 16px;
     }
   </style>
 </head>
@@ -357,9 +364,6 @@
       <h1>Decorate a Cake</h1>
       <p class="designed">designed by Bernice Lam</p>
       <p class="hint">Tap fruit. Pick a bottle, draw on the cake.</p>
-      <label class="msgbox">Christmas message
-        <textarea id="xmasMsg" maxlength="80" placeholder="Merry Christmas"></textarea>
-      </label>
       <h2>Fruit 水果</h2>
       <button class="item" data-id="strawberry"><img src="img/strawberry.png" alt="">Strawberry</button>
       <button class="item" data-id="blueberry"><img src="img/blueberry.png" alt="">Blueberry</button>
@@ -393,7 +397,12 @@
         <button id="save" type="button">Save photo</button>
         <button id="wa" type="button">WhatsApp</button>
         <button id="nameBtn" type="button">Name</button>
+        <button id="msgBtn" type="button">Message</button>
         <button id="cardBtn" type="button">Send card</button>
+      </div>
+      <div class="msgbar">
+        <span>Message</span>
+        <input id="xmasMsg" maxlength="80" placeholder="Merry Christmas" autocomplete="off">
       </div>
       <div class="stage" id="stage">
         <img id="cake" src="img/cake.png" alt="cake">
@@ -921,6 +930,11 @@
 
     document.getElementById("nameBtn").onclick = () => {
       const inp = document.getElementById("byname");
+      inp.focus();
+      inp.select();
+    };
+    document.getElementById("msgBtn").onclick = () => {
+      const inp = document.getElementById("xmasMsg");
       inp.focus();
       inp.select();
     };
