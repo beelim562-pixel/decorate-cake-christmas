@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>A cake for you</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: ui-sans-serif, system-ui, "PingFang HK", sans-serif;
+      background: linear-gradient(165deg, #e8dfd0, #d4c4ae);
+      color: #2c2416;
+      overflow: hidden;
+    }
+    .stage {
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+    }
+    .hint { text-align: center; margin: 0 0 16px; font-weight: 800; }
+    .env {
+      width: min(92vw, 380px);
+      aspect-ratio: 5 / 3.4;
+      position: relative;
+      border: 0;
+      background: #d9cbb6;
+      box-shadow: 0 18px 40px rgba(44,36,22,.25);
+      cursor: pointer;
+      padding: 0;
+    }
+    .env .flap {
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 54%;
+      background: #cfc0a8;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform .7s cubic-bezier(.22,1,.36,1);
+      z-index: 3;
+    }
+    .env.open .flap { transform: rotateX(180deg); }
+    .env .front {
+      position: absolute;
+      inset: 42% 0 0;
+      background: #d9cbb6;
+      z-index: 2;
+    }
+    .wax {
+      position: absolute;
+      left: 50%; top: 38%;
+      width: 46px; height: 46px;
+      margin-left: -23px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #c45c4a, #7a2c2c);
+      z-index: 4;
+    }
+    .letter {
+      position: absolute;
+      left: 8%; right: 8%;
+      bottom: 18%;
+      height: 0;
+      background: #f4efe6;
+      overflow: hidden;
+      z-index: 1;
+      transition: height .7s .15s ease, bottom .7s .15s ease;
+    }
+    .env.open .letter {
+      height: 220%;
+      bottom: 8%;
+      z-index: 5;
+      box-shadow: 0 10px 24px rgba(0,0,0,.2);
+    }
+    .cakebox {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1.05;
+      background: #6e4a3a;
+      overflow: hidden;
+    }
+    .cakebox img.base {
+      position: absolute;
+      left: 50%; top: 52%;
+      width: 78%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .cakebox canvas, .cakebox .piece {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .cakebox .piece { inset: auto; }
+    .by {
+      position: absolute;
+      right: 10px; bottom: 8px;
+      color: #f4e6d4;
+      font-weight: 800;
+      text-shadow: 0 1px 4px #000;
+      font-size: 14px;
+    }
+    .again {
+      margin-top: 18px;
+      display: none;
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font: inherit;
+      font-weight: 800;
+      background: #2c2416;
+      color: #f4efe6;
+    }
+    .again.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div>
+      <p class="hint" id="hint">Tap the envelope</p>
+      <button class="env" id="env" type="button">
+        <div class="letter">
+          <div class="cakebox" id="box">
+            <img class="base" src="img/cake.png" alt="">
+            <canvas id="sauce"></canvas>
+            <canvas id="sprinkles"></canvas>
+            <div class="by" id="by">by: ____</div>
+          </div>
+        </div>
+        <div class="flap"></div>
+        <div class="front"></div>
+        <div class="wax"></div>
+      </button>
+    </div>
+    <button class="again" id="again" type="button">Open again</button>
+  </div>
+  <script>
+    const ITEM_IDS = ["strawberry","blueberry","cherry","grape","raspberry","kiwi","orange","banana","mint","santa","snowman","tree","reindeer","gift","chocolate-shard","chocolate-ball","cream-dollop"];
+    const ITEM_W = [72,70,48,78,52,64,70,58,64,72,62,64,70,58,58,42,68];
+    const SAUCE_IDS = ["cream","chocolate","strawberry"];
+    const SAUCES = {
+      cream: { mid: "#f3e9dc", hi: "#ffffff", sh: "#8d6a4c", w: 6.2 },
+      chocolate: { mid: "#6e3216", hi: "#efc48a", sh: "#2a1208", w: 6.2 },
+      strawberry: { mid: "#c2181e", hi: "#ffc3b6", sh: "#6b0d10", w: 6.2 }
+    };
+    const SPRINKLE_COLORS = ["#e23b3b","#2f8f4e","#f4d35e","#fff7e8","#4aa3df","#f08ab0","#d4a017"];
+
+    function loadData() {
+      const raw = (location.hash || "").replace(/^#/, "");
+      if (!raw) return { n: "", p: [], s: [], k: [] };
+      try {
+        let b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        return JSON.parse(decodeURIComponent(escape(atob(b64))));
+      } catch (e) {
+        return { n: "", p: [], s: [], k: [] };
+      }
+    }
+
+    function drawTube(c, points, s) {
+      if (!points.length) return;
+      const half = s.w / 2;
+      c.lineCap = "round";
+      c.lineJoin = "round";
+      if (points.length === 1) {
+        c.fillStyle = s.mid;
+        c.beginPath();
+        c.arc(points[0].x, points[0].y, half, 0, Math.PI * 2);
+        c.fill();
+        return;
+      }
+      const ns = [];
+      for (let i = 0; i < points.length; i++) {
+        const a = points[Math.max(0, i - 1)];
+        const b = points[Math.min(points.length - 1, i + 1)];
+        let dx = b.x - a.x, dy = b.y - a.y;
+        const len = Math.hypot(dx, dy) || 1;
+        ns.push({ x: -dy / len, y: dx / len });
+      }
+      c.beginPath();
+      c.moveTo(points[0].x + ns[0].x * half, points[0].y + ns[0].y * half);
+      for (let i = 1; i < points.length; i++) c.lineTo(points[i].x + ns[i].x * half, points[i].y + ns[i].y * half);
+      for (let i = points.length - 1; i >= 0; i--) c.lineTo(points[i].x - ns[i].x * half, points[i].y - ns[i].y * half);
+      c.closePath();
+      c.fillStyle = s.sh;
+      c.fill();
+      c.beginPath();
+      c.moveTo(points[0].x + ns[0].x * half * 0.55, points[0].y + ns[0].y * half * 0.55);
+      for (let i = 1; i < points.length; i++) c.lineTo(points[i].x + ns[i].x * half * 0.55, points[i].y + ns[i].y * half * 0.55);
+      for (let i = points.length - 1; i >= 0; i--) c.lineTo(points[i].x - ns[i].x * half * 0.55, points[i].y - ns[i].y * half * 0.55);
+      c.closePath();
+      c.fillStyle = s.mid;
+      c.fill();
+      c.save();
+      c.translate(-0.8, -1);
+      c.strokeStyle = s.hi;
+      c.globalAlpha = 0.5;
+      c.lineWidth = Math.max(1.2, s.w * 0.22);
+      c.beginPath();
+      c.moveTo(points[0].x + ns[0].x * half * 0.42, points[0].y + ns[0].y * half * 0.42);
+      for (let i = 1; i < points.length; i++) c.lineTo(points[i].x + ns[i].x * half * 0.42, points[i].y + ns[i].y * half * 0.42);
+      c.stroke();
+      c.restore();
+    }
+
+    function render(data) {
+      const box = document.getElementById("box");
+      const sauce = document.getElementById("sauce");
+      const spr = document.getElementById("sprinkles");
+      const w = box.clientWidth, h = box.clientHeight;
+      sauce.width = spr.width = w * 2;
+      sauce.height = spr.height = h * 2;
+      const sc = sauce.getContext("2d");
+      const kc = spr.getContext("2d");
+      sc.scale(2, 2);
+      kc.scale(2, 2);
+      sc.clearRect(0, 0, w, h);
+      kc.clearRect(0, 0, w, h);
+      box.querySelectorAll(".piece").forEach((n) => n.remove());
+      (data.s || []).forEach((st) => {
+        const id = SAUCE_IDS[st[0]];
+        if (!id) return;
+        const pts = (st[1] || []).map((pt) => ({ x: pt[0] / 1000 * w, y: pt[1] / 1000 * h }));
+        drawTube(sc, pts, SAUCES[id]);
+      });
+      (data.p || []).forEach((row) => {
+        const id = ITEM_IDS[row[0]];
+        if (!id) return;
+        const img = document.createElement("img");
+        img.className = "piece";
+        img.src = "img/" + id + ".png";
+        const ww = ITEM_W[row[0]] || 64;
+        img.style.width = ww + "px";
+        img.style.left = (row[1] / 1000 * w) + "px";
+        img.style.top = (row[2] / 1000 * h) + "px";
+        box.appendChild(img);
+      });
+      (data.k || []).forEach((g) => {
+        const x = g[0] / 1000 * w, y = g[1] / 1000 * h;
+        kc.save();
+        kc.translate(x, y);
+        kc.rotate((g[2] || 0) / 8);
+        kc.fillStyle = SPRINKLE_COLORS[g[3] || 0];
+        const sw = (g[4] || 56) / 8, sh = (g[5] || 16) / 8;
+        kc.fillRect(-sw / 2, -sh / 2, sw, sh);
+        kc.restore();
+      });
+      document.getElementById("by").textContent = "by: " + ((data.n || "").trim() || "____");
+    }
+
+    const data = loadData();
+    const env = document.getElementById("env");
+    const again = document.getElementById("again");
+    const hint = document.getElementById("hint");
+    env.addEventListener("click", () => {
+      env.classList.add("open");
+      hint.textContent = data.n ? ("A cake from " + data.n) : "A cake for you";
+      again.classList.add("show");
+      requestAnimationFrame(() => render(data));
+    });
+    again.onclick = () => {
+      env.classList.remove("open");
+      hint.textContent = "Tap the envelope";
+      again.classList.remove("show");
+    };
+  </script>
+</body>
+</html>

@@ -89,6 +89,7 @@
     #save { background: #c45c4a; color: #fff; }
     #wa { background: #25D366; color: #fff; }
     #nameBtn { background: #4a6fa5; color: #fff; }
+    #cardBtn { background: #9b3a3a; color: #fff; }
     .stage {
       flex: 1;
       position: relative;
@@ -344,6 +345,7 @@
         <button id="save" type="button">Save photo</button>
         <button id="wa" type="button">WhatsApp</button>
         <button id="nameBtn" type="button">Name</button>
+        <button id="cardBtn" type="button">Send card</button>
       </div>
       <div class="stage" id="stage">
         <img id="cake" src="img/cake.png" alt="cake">
@@ -406,6 +408,7 @@
     let sauceId = null;
     let drawing = false;
     let creamDrawn = false;
+    let savedStrokes = [];
     let pts = [];
     let dpr = 1;
 
@@ -609,6 +612,7 @@
       if (pts.length && sauceId) {
         drawTube(bake, pts, SAUCES[sauceId]);
         if (sauceId === "cream") creamDrawn = true;
+        savedStrokes.push({ id: sauceId, pts: pts.map((p) => [p.x, p.y]) });
       }
       pts = [];
       const r = stage.getBoundingClientRect();
@@ -756,6 +760,7 @@
       sctx.clearRect(0, 0, r.width, r.height);
       pts = [];
       creamDrawn = false;
+      savedStrokes = [];
       setSauce(null);
     }
     document.getElementById("clear").onclick = () => resetCake();
@@ -803,6 +808,62 @@
       const inp = document.getElementById("byname");
       inp.focus();
       inp.select();
+    };
+
+    const ITEM_IDS = Object.keys(ITEMS);
+    const SAUCE_IDS = ["cream", "chocolate", "strawberry"];
+
+    function packCard() {
+      if (drawing) commitStroke();
+      const sr = stage.getBoundingClientRect();
+      const p = [];
+      stage.querySelectorAll(".piece").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        p.push([
+          ITEM_IDS.indexOf(el.dataset.id),
+          Math.round(((r.left - sr.left) / sr.width) * 1000),
+          Math.round(((r.top - sr.top) / sr.height) * 1000)
+        ]);
+      });
+      const s = savedStrokes.map((st) => [
+        SAUCE_IDS.indexOf(st.id),
+        st.pts.filter((_, i) => i % 2 === 0).map((pt) => [
+          Math.round((pt[0] / sr.width) * 1000),
+          Math.round((pt[1] / sr.height) * 1000)
+        ])
+      ]);
+      const k = Composite.allBodies(world)
+        .filter((b) => b.label === "sprinkle")
+        .slice(0, 100)
+        .map((b) => [
+          Math.round((b.position.x / sr.width) * 1000),
+          Math.round((b.position.y / sr.height) * 1000),
+          Math.round(b.angle * 8),
+          Math.max(0, SPRINKLE_COLORS.indexOf(b.render.fillStyle)),
+          Math.round(b.sw * 8),
+          Math.round(b.sh * 8)
+        ]);
+      return { n: (document.getElementById("byname").value || "").trim(), p, s, k };
+    }
+
+    document.getElementById("cardBtn").onclick = async () => {
+      const json = JSON.stringify(packCard());
+      const hash = btoa(unescape(encodeURIComponent(json))).replace(/=+$/, "");
+      const url = new URL("card.html", location.href).href.split("#")[0] + "#" + hash;
+      const text = "A cake card for you";
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: "Cake card", text, url });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        toast("Link copied");
+      } catch (e) {}
+      window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + url), "_blank");
     };
 
     document.getElementById("save").onclick = () => {
