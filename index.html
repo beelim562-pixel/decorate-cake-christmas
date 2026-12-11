@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Decorate a Cake Christmas</title>
+  <style>
+    :root {
+      --bg: #3b2a24;
+      --panel: #2a1d18;
+      --card: #f4e6d4;
+      --ink: #2a1c16;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%;
+      height: 100svh;
+      margin: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+    }
+    body {
+      font-family: ui-sans-serif, system-ui, "PingFang HK", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: #f4e6d4;
+    }
+    .wrap {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      grid-template-rows: 1fr auto;
+      height: 100%;
+      height: 100svh;
+    }
+    aside {
+      grid-row: 1 / span 2;
+      background: var(--panel);
+      padding: 12px;
+      overflow: auto;
+      touch-action: pan-y;
+    }
+    h1 { font-size: 18px; margin: 0 0 6px; }
+    h2 { font-size: 13px; margin: 10px 0 8px; color: #e8d5c4; font-weight: 700; }
+    p.hint { margin: 0 0 10px; font-size: 13px; color: #e8d5c4; }
+    .item {
+      width: 100%;
+      margin: 0 0 8px;
+      border: 0;
+      border-radius: 14px;
+      padding: 8px 10px;
+      font: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--ink);
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+    }
+    .item img { height: 42px; width: auto; display: block; }
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+    .tools {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #241714;
+    }
+    .tools button {
+      flex: 1;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 10px;
+      font: inherit;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    #clear { background: transparent; color: #f4e6d4; border: 1px solid #c9b09c; }
+    #save { background: #c45c4a; color: #fff; }
+    #wa { background: #25D366; color: #fff; }
+    #nameBtn { background: #4a6fa5; color: #fff; }
+    .stage {
+      flex: 1;
+      position: relative;
+      background: #6e4a3a;
+      overflow: hidden;
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+    #cake {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: min(78%, 520px);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      user-select: none;
+    }
+    #sauceBake, #sauce {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #sauce.draw { pointer-events: auto; }
+    #sprinkles {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 36;
+    }
+    .piece {
+      position: absolute;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      z-index: 12;
+    }
+    .piece:active { cursor: grabbing; }
+    .piece.picked { outline: 3px solid #f0c36a; outline-offset: 2px; }
+    #bin {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 40;
+      width: 64px;
+      height: 64px;
+      border: 0;
+      border-radius: 16px;
+      background: #1e1410;
+      color: #f4e6d4;
+      font-size: 28px;
+      cursor: pointer;
+    }
+    #bin.hot { background: #8b2a22; }
+    #byline {
+      position: absolute;
+      right: 82px;
+      bottom: 18px;
+      z-index: 41;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      color: #f4e6d4;
+      font-weight: 800;
+      font-size: 16px;
+      text-shadow: 0 1px 4px rgba(0,0,0,.7);
+    }
+    #byname {
+      width: 8em;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-weight: 800;
+      border-bottom: 1px dashed rgba(244,230,212,.8);
+      outline: none;
+    }
+    #bottle {
+      position: absolute;
+      width: 72px;
+      pointer-events: none;
+      display: none;
+      z-index: 50;
+      transform: translate(-50%, -100%);
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,.35));
+    }
+    .tray {
+      grid-column: 2;
+      background: #f7efe6;
+      padding: 10px 14px 14px;
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      align-items: stretch;
+    }
+    .sauce {
+      flex: 1 0 90px;
+      max-width: 140px;
+      border: 2px dashed transparent;
+      border-radius: 16px;
+      background: #fff;
+      padding: 8px 6px 6px;
+      cursor: pointer;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .sauce img { height: 78px; width: auto; display: block; margin: 0 auto 4px; }
+    .sauce.active { border-color: #c45c4a; background: #fff3ee; }
+    @media (max-width: 800px) {
+      .wrap { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; }
+      aside { grid-row: auto; display: flex; flex-wrap: wrap; gap: 8px; max-height: 22vh; }
+      aside h1, aside h2, aside p { width: 100%; }
+      aside .item { width: auto; flex: 1 1 28%; }
+      .tray { grid-column: auto; }
+    }
+    .screen {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px;
+      background: #1a120e center/cover no-repeat;
+      text-align: center;
+    }
+    .screen.hide { display: none; }
+    #intro { background-image: linear-gradient(rgba(20,10,6,.45), rgba(20,10,6,.55)), url("img/xmas-bg.png"); }
+    .screen h1 { font-size: 28px; margin: 0; }
+    .screen p { margin: 0; font-size: 16px; color: #f4e6d4; }
+    .screen .row { display: flex; gap: 12px; width: min(92%, 520px); }
+    .screen button, #missionBar button {
+      border: 0;
+      border-radius: 16px;
+      padding: 16px 14px;
+      font: inherit;
+      font-weight: 800;
+      font-size: 18px;
+      cursor: pointer;
+      color: #2a1c16;
+      background: #f4e6d4;
+    }
+    .screen .row button { flex: 1; }
+    #btnMissions { background: #c45c4a; color: #fff; }
+    #btnStart { background: #2f8f4e; color: #fff; font-size: 22px; min-width: 200px; }
+    #missionBar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: #1e1410ee;
+      padding: 8px 10px;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    #missionBar.show { display: flex; }
+    #missionBar .lvl { font-weight: 800; color: #f0c36a; }
+    #missionBar .ask { flex: 1; min-width: 140px; font-weight: 800; }
+    #stars { letter-spacing: 2px; color: #f0c36a; font-size: 18px; }
+    #toast {
+      display: none;
+      position: fixed;
+      left: 50%;
+      top: 38%;
+      transform: translate(-50%, -50%);
+      z-index: 90;
+      background: #1e1410;
+      color: #f0c36a;
+      padding: 18px 22px;
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: 22px;
+      text-align: center;
+    }
+    #mute {
+      position: fixed;
+      right: 10px;
+      top: 10px;
+      z-index: 85;
+      width: 48px;
+      height: 48px;
+      border: 0;
+      border-radius: 50%;
+      background: #1e1410;
+      color: #f4e6d4;
+      font-size: 20px;
+    }
+    .credit { font-size: 11px; color: #e8d5c4; max-width: 90%; }
+  </style>
+</head>
+<body>
+  <audio id="bgm" src="audio/jingle-bells.mp3" loop preload="auto"></audio>
+  <button id="mute" type="button" hidden>🔇</button>
+  <div id="intro" class="screen">
+    <h1>Decorate a Cake</h1>
+    <p>Christmas bakery</p>
+    <button id="btnStart" type="button">Start</button>
+    <p class="credit">Music: Jingle Bells by Kevin MacLeod (incompetech.com) CC BY</p>
+  </div>
+  <div id="mode" class="screen hide" style="background-image:linear-gradient(rgba(20,10,6,.5),rgba(20,10,6,.6)),url('img/xmas-bg.png')">
+    <h1>Choose</h1>
+    <div class="row">
+      <button id="btnFree" type="button">Free play</button>
+      <button id="btnMissions" type="button">Missions</button>
+    </div>
+  </div>
+  <div id="missionBar">
+    <span class="lvl" id="mLevel">Level 1</span>
+    <span class="ask" id="mAsk">Put a strawberry.</span>
+    <span id="stars">☆☆☆☆☆☆☆☆☆☆</span>
+    <button id="mDone" type="button" hidden>Done</button>
+    <button id="mHome" type="button">Home</button>
+  </div>
+  <div id="toast"></div>
+  <div class="wrap">
+    <aside>
+      <h1>Decorate a Cake</h1>
+      <p class="hint">Tap fruit. Pick a bottle, draw on the cake.</p>
+      <h2>Fruit 水果</h2>
+      <button class="item" data-id="strawberry"><img src="img/strawberry.png" alt="">Strawberry</button>
+      <button class="item" data-id="blueberry"><img src="img/blueberry.png" alt="">Blueberry</button>
+      <button class="item" data-id="cherry"><img src="img/cherry.png" alt="">Cherry</button>
+      <button class="item" data-id="grape"><img src="img/grape.png" alt="">Grape</button>
+      <button class="item" data-id="raspberry"><img src="img/raspberry.png" alt="">Raspberry</button>
+      <button class="item" data-id="kiwi"><img src="img/kiwi.png" alt="">Kiwi</button>
+      <button class="item" data-id="orange"><img src="img/orange.png" alt="">Orange</button>
+      <button class="item" data-id="banana"><img src="img/banana.png" alt="">Banana</button>
+      <button class="item" data-id="mint"><img src="img/mint.png" alt="">Mint</button>
+      <h2>Christmas 聖誕</h2>
+      <button class="item" data-id="santa"><img src="img/santa.png" alt="">Santa</button>
+      <button class="item" data-id="snowman"><img src="img/snowman.png" alt="">Snowman</button>
+      <button class="item" data-id="tree"><img src="img/tree.png" alt="">Tree</button>
+      <button class="item" data-id="reindeer"><img src="img/reindeer.png" alt="">Reindeer</button>
+      <button class="item" data-id="gift"><img src="img/gift.png" alt="">Gift</button>
+      <button class="item" data-id="chocolate-shard"><img src="img/chocolate-shard.png" alt="">Chocolate</button>
+      <button class="item" data-id="chocolate-ball"><img src="img/chocolate-ball.png" alt="">Choco ball</button>
+      <button class="item" data-id="cream-dollop"><img src="img/cream-dollop.png" alt="">Cream 忌廉</button>
+      <button class="item" type="button" id="sprinkleBtn">Sprinkles 彩針</button>
+    </aside>
+    <div class="stage-wrap">
+      <div class="tools">
+        <button id="clear" type="button">Clear</button>
+        <button id="save" type="button">Save photo</button>
+        <button id="wa" type="button">WhatsApp</button>
+        <button id="nameBtn" type="button">Name</button>
+      </div>
+      <div class="stage" id="stage">
+        <img id="cake" src="img/cake.png" alt="cake">
+        <canvas id="sauceBake"></canvas>
+        <canvas id="sauce"></canvas>
+        <canvas id="sprinkles"></canvas>
+        <img id="bottle" alt="">
+        <button id="bin" type="button" title="Trash">🗑</button>
+        <label id="byline">by: <input id="byname" maxlength="24" placeholder="____" autocomplete="off"></label>
+      </div>
+    </div>
+    <div class="tray" id="tray">
+      <button class="sauce" data-sauce="cream" type="button">
+        <img src="img/bottle-cream.png" alt="">Cream
+      </button>
+      <button class="sauce" data-sauce="chocolate" type="button">
+        <img src="img/bottle-chocolate.png" alt="">Chocolate
+      </button>
+      <button class="sauce" data-sauce="strawberry" type="button">
+        <img src="img/bottle-strawberry.png" alt="">Strawberry
+      </button>
+    </div>
+  </div>
+  <script src="vendor/matter.min.js"></script>
+  <script>
+    const ITEMS = {
+      strawberry: { src: "img/strawberry.png", w: 72 },
+      blueberry: { src: "img/blueberry.png", w: 70 },
+      cherry: { src: "img/cherry.png", w: 48 },
+      grape: { src: "img/grape.png", w: 78 },
+      raspberry: { src: "img/raspberry.png", w: 52 },
+      kiwi: { src: "img/kiwi.png", w: 64 },
+      orange: { src: "img/orange.png", w: 70 },
+      banana: { src: "img/banana.png", w: 58 },
+      mint: { src: "img/mint.png", w: 64 },
+      santa: { src: "img/santa.png", w: 72 },
+      snowman: { src: "img/snowman.png", w: 62 },
+      tree: { src: "img/tree.png", w: 64 },
+      reindeer: { src: "img/reindeer.png", w: 70 },
+      gift: { src: "img/gift.png", w: 58 },
+      "chocolate-shard": { src: "img/chocolate-shard.png", w: 58 },
+      "chocolate-ball": { src: "img/chocolate-ball.png", w: 42 },
+      "cream-dollop": { src: "img/cream-dollop.png", w: 68 }
+    };
+    const SAUCES = {
+      cream: { src: "img/bottle-cream.png", mid: "#f3e9dc", hi: "#ffffff", sh: "#8d6a4c", w: 6.2 },
+      chocolate: { src: "img/bottle-chocolate.png", mid: "#6e3216", hi: "#efc48a", sh: "#2a1208", w: 6.2 },
+      strawberry: { src: "img/bottle-strawberry.png", mid: "#c2181e", hi: "#ffc3b6", sh: "#6b0d10", w: 6.2 }
+    };
+
+    const stage = document.getElementById("stage");
+    const sauce = document.getElementById("sauce");
+    const sauceBake = document.getElementById("sauceBake");
+    const bottle = document.getElementById("bottle");
+    const ctx = sauce.getContext("2d");
+    const bake = sauceBake.getContext("2d");
+    const sprinkles = document.getElementById("sprinkles");
+    const sctx = sprinkles.getContext("2d");
+    let z = 2;
+    let sauceId = null;
+    let drawing = false;
+    let creamDrawn = false;
+    let pts = [];
+    let dpr = 1;
+
+    let layoutW = 0;
+
+    function sizeSauce() {
+      const r = stage.getBoundingClientRect();
+      if (layoutW && Math.abs(r.width - layoutW) < 16) return;
+      layoutW = r.width;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      [sauce, sauceBake, sprinkles].forEach((c) => {
+        c.width = Math.max(1, Math.round(r.width * dpr));
+        c.height = Math.max(1, Math.round(r.height * dpr));
+      });
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bake.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    sizeSauce();
+    window.addEventListener("resize", sizeSauce);
+
+    const { Engine, Runner, Bodies, Body, Composite, Events } = Matter;
+    const engine = Engine.create();
+    engine.gravity.y = 1.2;
+    engine.enableSleeping = true;
+    const world = engine.world;
+    const runner = Runner.create();
+    Runner.run(runner, engine);
+    const SPRINKLE_COLORS = ["#e23b3b", "#2f8f4e", "#f4d35e", "#fff7e8", "#4aa3df", "#f08ab0", "#d4a017"];
+    let cakePad = null;
+
+    function cakeStageRect() {
+      const sr = stage.getBoundingClientRect();
+      const cr = document.getElementById("cake").getBoundingClientRect();
+      return {
+        x: cr.left - sr.left + cr.width / 2,
+        y: cr.top - sr.top + cr.height * 0.48,
+        w: cr.width * 0.7,
+        h: cr.height
+      };
+    }
+
+    function resetCakePad() {
+      const r = stage.getBoundingClientRect();
+      Composite.allBodies(world).forEach((b) => {
+        if (b.isStatic) Composite.remove(world, b);
+      });
+      const c = cakeStageRect();
+      cakePad = Bodies.rectangle(c.x, c.y, c.w, 22, { isStatic: true, friction: 1, frictionStatic: 1, restitution: 0, label: "pad" });
+      const floor = Bodies.rectangle(r.width / 2, r.height + 40, r.width + 200, 80, { isStatic: true, label: "pad" });
+      const wallL = Bodies.rectangle(-40, r.height / 2, 80, r.height + 80, { isStatic: true, label: "pad" });
+      const wallR = Bodies.rectangle(r.width + 40, r.height / 2, 80, r.height + 80, { isStatic: true, label: "pad" });
+      Composite.add(world, [cakePad, floor, wallL, wallR]);
+    }
+    resetCakePad();
+
+    function drawSprinkles() {
+      const r = stage.getBoundingClientRect();
+      sctx.clearRect(0, 0, r.width, r.height);
+      const c = cakeStageRect();
+      Composite.allBodies(world).forEach((b) => {
+        if (b.label !== "sprinkle") return;
+        if (!b.isStatic) {
+          const speed = Math.hypot(b.velocity.x, b.velocity.y);
+          if (engine.timing.timestamp - (b.born || 0) > 350 && speed < 0.28 && b.position.y > c.y - 50) {
+            Body.setVelocity(b, { x: 0, y: 0 });
+            Body.setAngularVelocity(b, 0);
+            Body.setStatic(b, true);
+          }
+        }
+        sctx.save();
+        sctx.translate(b.position.x, b.position.y);
+        sctx.rotate(b.angle);
+        sctx.fillStyle = b.render.fillStyle;
+        sctx.fillRect(-b.sw / 2, -b.sh / 2, b.sw, b.sh);
+        sctx.restore();
+      });
+    }
+    Events.on(engine, "afterUpdate", drawSprinkles);
+
+    function syncToppings() {
+      Composite.allBodies(world).forEach((b) => {
+        if (b.label === "topping") Composite.remove(world, b);
+      });
+      const sr = stage.getBoundingClientRect();
+      stage.querySelectorAll(".piece").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const body = Bodies.rectangle(
+          r.left - sr.left + r.width / 2,
+          r.top - sr.top + r.height / 2,
+          Math.max(18, r.width * 0.88),
+          Math.max(14, r.height * 0.72),
+          { isStatic: true, friction: 1, frictionStatic: 1, restitution: 0, label: "topping" }
+        );
+        Composite.add(world, body);
+      });
+    }
+
+    function pourSprinkles() {
+      setSauce(null);
+      syncToppings();
+      const c = cakeStageRect();
+      const live = Composite.allBodies(world).filter((b) => b.label === "sprinkle").length;
+      if (live > 420) return;
+      const t = engine.timing.timestamp;
+      for (let i = 0; i < 55; i++) {
+        const sw = 7 + Math.random() * 3;
+        const sh = 1.8 + Math.random() * 0.8;
+        const x = c.x + (Math.random() - 0.5) * c.w * 0.72;
+        const y = c.y - 70 - Math.random() * 40;
+        const grain = Bodies.rectangle(x, y, sw, sh, {
+          restitution: 0,
+          friction: 1,
+          frictionStatic: 1,
+          frictionAir: 0.03,
+          density: 0.002,
+          angle: Math.random() * Math.PI,
+          label: "sprinkle",
+          render: { fillStyle: SPRINKLE_COLORS[i % SPRINKLE_COLORS.length] }
+        });
+        grain.sw = sw;
+        grain.sh = sh;
+        grain.born = t;
+        Body.setVelocity(grain, { x: (Math.random() - 0.5) * 0.5, y: 0.6 });
+        Composite.add(world, grain);
+      }
+      checkMission();
+    }
+
+    document.getElementById("sprinkleBtn").onclick = () => pourSprinkles();
+
+    function drawTube(c, points, s) {
+      if (!points.length) return;
+      const half = s.w / 2;
+      c.lineCap = "round";
+      c.lineJoin = "round";
+      if (points.length === 1) {
+        const p = points[0];
+        const g = c.createRadialGradient(p.x - half * 0.35, p.y - half * 0.45, half * 0.08, p.x, p.y, half);
+        g.addColorStop(0, s.hi);
+        g.addColorStop(0.4, s.mid);
+        g.addColorStop(1, s.sh);
+        c.fillStyle = g;
+        c.beginPath();
+        c.arc(p.x, p.y, half, 0, Math.PI * 2);
+        c.fill();
+        return;
+      }
+      const ns = [];
+      for (let i = 0; i < points.length; i++) {
+        const a = points[Math.max(0, i - 1)];
+        const b = points[Math.min(points.length - 1, i + 1)];
+        let dx = b.x - a.x, dy = b.y - a.y;
+        const len = Math.hypot(dx, dy) || 1;
+        ns.push({ x: -dy / len, y: dx / len });
+      }
+      c.beginPath();
+      c.moveTo(points[0].x + ns[0].x * half, points[0].y + ns[0].y * half);
+      for (let i = 1; i < points.length; i++) {
+        c.lineTo(points[i].x + ns[i].x * half, points[i].y + ns[i].y * half);
+      }
+      for (let i = points.length - 1; i >= 0; i--) {
+        c.lineTo(points[i].x - ns[i].x * half, points[i].y - ns[i].y * half);
+      }
+      c.closePath();
+      c.fillStyle = s.mid;
+      c.fill();
+      c.strokeStyle = s.sh;
+      c.lineWidth = 1.05;
+      c.stroke();
+      c.fillStyle = s.mid;
+      c.beginPath();
+      c.arc(points[0].x, points[0].y, half, 0, Math.PI * 2);
+      c.arc(points[points.length - 1].x, points[points.length - 1].y, half, 0, Math.PI * 2);
+      c.fill();
+      const lx = -0.48, ly = -0.82;
+      c.beginPath();
+      for (let i = 0; i < points.length; i++) {
+        const nx = ns[i].x, ny = ns[i].y;
+        const side = nx * lx + ny * ly >= 0 ? 1 : -1;
+        const hx = points[i].x + nx * side * half * 0.42;
+        const hy = points[i].y + ny * side * half * 0.42;
+        if (i === 0) c.moveTo(hx, hy);
+        else c.lineTo(hx, hy);
+      }
+      c.strokeStyle = s.hi;
+      c.globalAlpha = 0.78;
+      c.lineWidth = 1.35;
+      c.stroke();
+      c.globalAlpha = 1;
+    }
+
+    function redrawLive() {
+      const r = stage.getBoundingClientRect();
+      ctx.clearRect(0, 0, r.width, r.height);
+      if (!sauceId || !pts.length) return;
+      drawTube(ctx, pts, SAUCES[sauceId]);
+    }
+
+    function commitStroke() {
+      if (pts.length && sauceId) {
+        drawTube(bake, pts, SAUCES[sauceId]);
+        if (sauceId === "cream") creamDrawn = true;
+      }
+      pts = [];
+      const r = stage.getBoundingClientRect();
+      ctx.clearRect(0, 0, r.width, r.height);
+      checkMission();
+    }
+
+    function pos(e) {
+      const r = stage.getBoundingClientRect();
+      const p = e.touches ? e.touches[0] : e;
+      return { x: p.clientX - r.left, y: p.clientY - r.top };
+    }
+
+    function moveBottle(x, y) {
+      bottle.style.left = x + "px";
+      bottle.style.top = y + "px";
+    }
+
+    function setSauce(id) {
+      sauceId = id;
+      document.querySelectorAll(".sauce").forEach((b) => b.classList.toggle("active", b.dataset.sauce === id));
+      if (id) {
+        bottle.src = SAUCES[id].src;
+        bottle.style.display = "block";
+        sauce.classList.add("draw");
+        const r = stage.getBoundingClientRect();
+        moveBottle(r.width * 0.5, r.height * 0.28);
+      } else {
+        bottle.style.display = "none";
+        sauce.classList.remove("draw");
+      }
+    }
+
+    function place(id, clientX, clientY) {
+      const spec = ITEMS[id];
+      if (!spec) return;
+      setSauce(null);
+      const rect = stage.getBoundingClientRect();
+      const img = document.createElement("img");
+      img.src = spec.src;
+      img.alt = "";
+      img.className = "piece";
+      img.dataset.id = id;
+      img.style.width = spec.w + "px";
+      img.style.left = (clientX - rect.left - spec.w / 2) + "px";
+      img.style.top = (clientY - rect.top - spec.w / 2) + "px";
+      img.style.zIndex = "12";
+      stage.appendChild(img);
+      makeDrag(img);
+      checkMission();
+    }
+
+    function makeDrag(el) {
+      let ox = 0, oy = 0, dragging = false;
+      el.addEventListener("pointerdown", (e) => {
+        if (sauceId) return;
+        dragging = true;
+        document.querySelectorAll(".piece").forEach((p) => p.classList.remove("picked"));
+        el.classList.add("picked");
+        el.style.zIndex = "15";
+        const r = el.getBoundingClientRect();
+        ox = e.clientX - r.left;
+        oy = e.clientY - r.top;
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const sr = stage.getBoundingClientRect();
+        el.style.left = (e.clientX - sr.left - ox) + "px";
+        el.style.top = (e.clientY - sr.top - oy) + "px";
+        const br = bin.getBoundingClientRect();
+        const hit = e.clientX >= br.left && e.clientX <= br.right && e.clientY >= br.top && e.clientY <= br.bottom;
+        bin.classList.toggle("hot", hit);
+      });
+      window.addEventListener("pointerup", (e) => {
+        if (!dragging) return;
+        dragging = false;
+        const br = bin.getBoundingClientRect();
+        const hit = e.clientX >= br.left && e.clientX <= br.right && e.clientY >= br.top && e.clientY <= br.bottom;
+        bin.classList.remove("hot");
+        if (hit) el.remove();
+      });
+    }
+
+    const bin = document.getElementById("bin");
+    bin.onclick = (e) => {
+      e.stopPropagation();
+      const picked = stage.querySelector(".piece.picked");
+      if (picked) picked.remove();
+    };
+
+    document.querySelectorAll(".item[data-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const r = stage.getBoundingClientRect();
+        place(btn.dataset.id, r.left + r.width * 0.5, r.top + r.height * 0.42);
+      });
+    });
+
+    document.querySelectorAll(".sauce").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setSauce(btn.dataset.sauce === sauceId ? null : btn.dataset.sauce);
+      });
+    });
+
+    sauce.addEventListener("pointerdown", (e) => {
+      if (!sauceId) return;
+      drawing = true;
+      try { sauce.setPointerCapture(e.pointerId); } catch (err) {}
+      pts = [{ ...pos(e) }];
+      redrawLive();
+      const p = pos(e);
+      moveBottle(p.x, p.y);
+      e.preventDefault();
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!sauceId) return;
+      const p = pos(e);
+      moveBottle(p.x, p.y);
+      if (!drawing) return;
+      const last = pts[pts.length - 1];
+      if (!last || Math.hypot(p.x - last.x, p.y - last.y) > 1.6) pts.push(p);
+      redrawLive();
+      e.preventDefault();
+    });
+    window.addEventListener("pointerup", () => {
+      if (drawing) commitStroke();
+      drawing = false;
+    });
+    window.addEventListener("touchmove", (e) => {
+      if (drawing || (sauceId && e.target && e.target.closest && e.target.closest("#stage"))) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+    window.addEventListener("gesturestart", (e) => e.preventDefault());
+
+    function resetCake() {
+      stage.querySelectorAll(".piece").forEach((n) => n.remove());
+      const r = stage.getBoundingClientRect();
+      ctx.clearRect(0, 0, r.width, r.height);
+      bake.clearRect(0, 0, r.width, r.height);
+      Composite.allBodies(world).forEach((b) => {
+        if (b.label === "sprinkle" || b.label === "topping") Composite.remove(world, b);
+      });
+      sctx.clearRect(0, 0, r.width, r.height);
+      pts = [];
+      creamDrawn = false;
+      setSauce(null);
+    }
+    document.getElementById("clear").onclick = () => resetCake();
+
+    function snapshot() {
+      if (drawing) commitStroke();
+      bottle.style.display = "none";
+      const byline = document.getElementById("byline");
+      byline.style.visibility = "hidden";
+      const cake = document.getElementById("cake");
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      const canvas = document.createElement("canvas");
+      canvas.width = w * 2;
+      canvas.height = h * 2;
+      const o = canvas.getContext("2d");
+      o.scale(2, 2);
+      o.fillStyle = "#6e4a3a";
+      o.fillRect(0, 0, w, h);
+      const sr = stage.getBoundingClientRect();
+      const cr = cake.getBoundingClientRect();
+      o.drawImage(cake, cr.left - sr.left, cr.top - sr.top, cr.width, cr.height);
+      o.drawImage(sauceBake, 0, 0, w, h);
+      o.drawImage(sauce, 0, 0, w, h);
+      stage.querySelectorAll(".piece").forEach((p) => {
+        const r = p.getBoundingClientRect();
+        o.drawImage(p, r.left - sr.left, r.top - sr.top, r.width, r.height);
+      });
+      o.drawImage(sprinkles, 0, 0, w, h);
+      const name = (document.getElementById("byname").value || "").trim() || "____";
+      o.font = "700 18px ui-sans-serif, system-ui, sans-serif";
+      o.fillStyle = "#f4e6d4";
+      o.textAlign = "right";
+      o.textBaseline = "bottom";
+      o.shadowColor = "rgba(0,0,0,0.7)";
+      o.shadowBlur = 4;
+      o.fillText("by: " + name, w - 16, h - 14);
+      o.shadowBlur = 0;
+      byline.style.visibility = "visible";
+      if (sauceId) bottle.style.display = "block";
+      return canvas;
+    }
+
+    document.getElementById("nameBtn").onclick = () => {
+      const inp = document.getElementById("byname");
+      inp.focus();
+      inp.select();
+    };
+
+    document.getElementById("save").onclick = () => {
+      const a = document.createElement("a");
+      a.href = snapshot().toDataURL("image/jpeg", 0.9);
+      a.download = "decorate-cake.jpg";
+      a.click();
+    };
+
+    document.getElementById("wa").onclick = async () => {
+      const canvas = snapshot();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
+      if (!blob) return;
+      const file = new File([blob], "decorate-cake.jpg", { type: "image/jpeg" });
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file] });
+          return;
+        }
+        if (navigator.share) {
+          await navigator.share({ files: [file] });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/jpeg", 0.9);
+      a.download = "decorate-cake.jpg";
+      a.click();
+      window.open("https://wa.me/", "_blank");
+    };
+
+    const TASKS = [
+      { level: 1, name: "Look", text: "Put a strawberry.", need: { strawberry: 1 } },
+      { level: 1, name: "Look", text: "Put Santa.", need: { santa: 1 } },
+      { level: 2, name: "Count", text: "Put 2 cherries.", need: { cherry: 2 } },
+      { level: 2, name: "Count", text: "Put 3 blueberries.", need: { blueberry: 3 }, rank: "Baker" },
+      { level: 3, name: "Christmas", text: "Put a snowman.", need: { snowman: 1 } },
+      { level: 3, name: "Christmas", text: "Put a tree and a gift.", need: { tree: 1, gift: 1 } },
+      { level: 4, name: "Cream", text: "Put 2 cream dollops.", need: { "cream-dollop": 2 } },
+      { level: 4, name: "Cream", text: "Draw cream.", need: { draw: true }, done: true, rank: "Christmas Baker" },
+      { level: 5, name: "Finish", text: "Add sprinkles.", need: { sprinkles: true } },
+      { level: 5, name: "Finish", text: "Write your name.", need: { name: true }, rank: "Star Baker", done: true }
+    ];
+    let missionOn = false;
+    let taskI = 0;
+    let starN = 0;
+    let advancing = false;
+    const bgm = document.getElementById("bgm");
+    const muteBtn = document.getElementById("mute");
+
+    function playBgm() {
+      bgm.volume = 0.45;
+      bgm.play().catch(() => {});
+      muteBtn.hidden = false;
+      muteBtn.textContent = bgm.paused ? "🔇" : "🔊";
+    }
+    document.getElementById("btnStart").onclick = () => {
+      playBgm();
+      document.getElementById("intro").classList.add("hide");
+      document.getElementById("mode").classList.remove("hide");
+    };
+    muteBtn.onclick = () => {
+      bgm.muted = !bgm.muted;
+      muteBtn.textContent = bgm.muted ? "🔇" : "🔊";
+    };
+    document.getElementById("btnFree").onclick = () => {
+      missionOn = false;
+      document.getElementById("mode").classList.add("hide");
+      document.getElementById("missionBar").classList.remove("show");
+    };
+    document.getElementById("btnMissions").onclick = () => {
+      missionOn = true;
+      taskI = 0;
+      starN = 0;
+      document.getElementById("mode").classList.add("hide");
+      document.getElementById("missionBar").classList.add("show");
+      resetCake();
+      showTask();
+    };
+    document.getElementById("mHome").onclick = () => {
+      missionOn = false;
+      document.getElementById("missionBar").classList.remove("show");
+      document.getElementById("mode").classList.remove("hide");
+    };
+    document.getElementById("mDone").onclick = () => {
+      if (!missionOn || advancing) return;
+      const t = TASKS[taskI];
+      if (!t || !t.done) return;
+      if (t.need.draw && !creamDrawn) return;
+      if (t.need.name && !(document.getElementById("byname").value || "").trim()) return;
+      passTask();
+    };
+    document.getElementById("byname").addEventListener("input", checkMission);
+
+    function countId(id) {
+      return stage.querySelectorAll('.piece[data-id="' + id + '"]').length;
+    }
+    function taskOk(t) {
+      const n = t.need;
+      if (n.draw) return creamDrawn;
+      if (n.name) return !!(document.getElementById("byname").value || "").trim();
+      if (n.sprinkles) return Composite.allBodies(world).some((b) => b.label === "sprinkle");
+      for (const k of Object.keys(n)) {
+        if (typeof n[k] === "number" && countId(k) < n[k]) return false;
+      }
+      return true;
+    }
+    function showTask() {
+      const t = TASKS[taskI];
+      if (!t) return;
+      document.getElementById("mLevel").textContent = "Level " + t.level + " " + t.name;
+      document.getElementById("mAsk").textContent = t.text;
+      document.getElementById("mDone").hidden = !t.done;
+      let s = "";
+      for (let i = 0; i < TASKS.length; i++) s += i < starN ? "★" : "☆";
+      document.getElementById("stars").textContent = s;
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 1100);
+    }
+    function passTask() {
+      if (advancing) return;
+      advancing = true;
+      const t = TASKS[taskI];
+      starN += 1;
+      const next = TASKS[taskI + 1];
+      let msg = "★ Star!";
+      if (t.rank) msg = "★ " + t.rank;
+      if (!next) msg = "★ Star Baker";
+      toast(msg);
+      setTimeout(() => {
+        taskI += 1;
+        advancing = false;
+        if (!TASKS[taskI]) {
+          missionOn = false;
+          document.getElementById("missionBar").classList.remove("show");
+          document.getElementById("mode").classList.remove("hide");
+          toast("All done!");
+          return;
+        }
+        if (next && next.level !== t.level) resetCake();
+        else resetCake();
+        showTask();
+      }, 1200);
+    }
+    function checkMission() {
+      if (!missionOn || advancing) return;
+      const t = TASKS[taskI];
+      if (!t || t.done) return;
+      if (taskOk(t)) passTask();
+    }
+  </script>
+</body>
+</html>
