@@ -185,6 +185,20 @@
       margin: 0;
       color: #5c5346;
     }
+    .note {
+      min-height: 1.4em;
+      max-width: min(92vw, 360px);
+      text-align: center;
+      font-weight: 800;
+      font-size: 18px;
+      line-height: 1.45;
+      color: #2c2416;
+    }
+    .tw {
+      opacity: 0;
+      display: inline;
+    }
+    .tw.on { opacity: 1; }
   </style>
 </head>
 <body>
@@ -207,6 +221,7 @@
         <div class="wax"></div>
       </button>
     </div>
+    <p class="note" id="note"></p>
     <button class="again" id="again" type="button">Open again</button>
     <a class="make" id="make" href="index.html">create my card</a>
   </div>
@@ -224,13 +239,13 @@
     function loadData() {
       const q = new URLSearchParams(location.search).get("c") || "";
       const raw = q || (location.hash || "").replace(/^#/, "");
-      if (!raw) return { n: "", p: [], s: [], k: [] };
+      if (!raw) return { n: "", m: "", p: [], s: [], k: [] };
       try {
         let b64 = decodeURIComponent(raw).replace(/-/g, "+").replace(/_/g, "/");
         while (b64.length % 4) b64 += "=";
         return JSON.parse(decodeURIComponent(escape(atob(b64))));
       } catch (e) {
-        return { n: "", p: [], s: [], k: [] };
+        return { n: "", m: "", p: [], s: [], k: [] };
       }
     }
 
@@ -339,6 +354,40 @@
     const make = document.getElementById("make");
     const hint = document.getElementById("hint");
     const bgm = document.getElementById("bgm");
+    const note = document.getElementById("note");
+    let typeTimer = 0;
+
+    function clearType() {
+      if (typeTimer) {
+        clearTimeout(typeTimer);
+        typeTimer = 0;
+      }
+      note.innerHTML = "";
+    }
+
+    function typeMessage(text) {
+      clearType();
+      const msg = (text || "").trim();
+      if (!msg) return;
+      Array.from(msg).forEach((ch) => {
+        const s = document.createElement("span");
+        s.className = "tw";
+        s.textContent = ch === " " ? "\u00a0" : ch;
+        note.appendChild(s);
+      });
+      const chars = note.querySelectorAll(".tw");
+      let i = 0;
+      function step() {
+        if (i >= chars.length) return;
+        chars[i].classList.add("on");
+        const ch = chars[i].textContent;
+        i += 1;
+        const wait = /[.,!?]/.test(ch) ? 180 : 48;
+        typeTimer = setTimeout(step, wait);
+      }
+      typeTimer = setTimeout(step, 280);
+    }
+
     env.addEventListener("click", () => {
       env.classList.add("open");
       hint.textContent = data.n ? ("A cake from " + data.n) : "A cake for you";
@@ -350,6 +399,7 @@
         const base = document.querySelector("img.base");
         if (base && !base.complete) base.onload = () => render(data);
         render(data);
+        typeMessage(data.m);
       }, 720);
     });
     again.onclick = () => {
@@ -357,6 +407,7 @@
       hint.textContent = "Tap the envelope";
       again.classList.remove("show");
       make.classList.remove("show");
+      clearType();
       bgm.pause();
       bgm.currentTime = 0;
     };

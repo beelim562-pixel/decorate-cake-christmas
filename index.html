@@ -312,6 +312,18 @@
     }
     .credit { font-size: 11px; color: #e8d5c4; max-width: 90%; }
     .designed { font-size: 12px; color: #e8d5c4; margin: 8px 0 0; font-weight: 700; }
+    .msgbox { display: block; margin: 10px 0 12px; font-size: 13px; color: #e8d5c4; font-weight: 700; }
+    .msgbox textarea {
+      width: 100%;
+      margin-top: 6px;
+      min-height: 64px;
+      border: 0;
+      border-radius: 12px;
+      padding: 10px;
+      font: inherit;
+      font-weight: 700;
+      resize: none;
+    }
   </style>
 </head>
 <body>
@@ -345,6 +357,9 @@
       <h1>Decorate a Cake</h1>
       <p class="designed">designed by Bernice Lam</p>
       <p class="hint">Tap fruit. Pick a bottle, draw on the cake.</p>
+      <label class="msgbox">Christmas message
+        <textarea id="xmasMsg" maxlength="80" placeholder="Merry Christmas"></textarea>
+      </label>
       <h2>Fruit 水果</h2>
       <button class="item" data-id="strawberry"><img src="img/strawberry.png" alt="">Strawberry</button>
       <button class="item" data-id="blueberry"><img src="img/blueberry.png" alt="">Blueberry</button>
@@ -955,7 +970,7 @@
             Math.round((b.sh / cr.width) * 1000)
           ];
         });
-      return { n: (document.getElementById("byname").value || "").trim(), p, s, k };
+      return { n: (document.getElementById("byname").value || "").trim(), m: (document.getElementById("xmasMsg").value || "").trim().slice(0, 80), p, s, k };
     }
 
     async function shortLink(longUrl) {
