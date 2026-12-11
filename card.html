@@ -211,8 +211,8 @@
     <a class="make" id="make" href="index.html">create my card</a>
   </div>
   <script>
-    const ITEM_IDS = ["strawberry","blueberry","cherry","grape","raspberry","kiwi","orange","banana","mint","santa","snowman","tree","reindeer","gift","chocolate-shard","chocolate-ball","cream-dollop","candle"];
-    const ITEM_W = [72,70,48,78,52,64,70,58,64,72,62,64,70,58,58,42,68,26];
+    const ITEM_IDS = ["strawberry","blueberry","cherry","grape","raspberry","kiwi","orange","banana","mint","santa","snowman","tree","reindeer","gift","chocolate-shard","chocolate-ball","cream-dollop","candle","candle-yellow","candle-blue","candle-green","candle-pink"];
+    const ITEM_W = [72,70,48,78,52,64,70,58,64,72,62,64,70,58,58,42,68,26,26,26,26,26];
     const SAUCE_IDS = ["cream","chocolate","strawberry"];
     const SAUCES = {
       cream: { mid: "#f3e9dc", hi: "#ffffff", sh: "#8d6a4c", w: 6.2 },
@@ -297,7 +297,7 @@
         const id = ITEM_IDS[row[0]];
         if (!id) return;
         const ww = row[3] != null ? row[3] * sx : Math.min(cake.w * 0.22, ITEM_W[row[0]] || 64);
-        if (id === "candle") {
+        if (id === "candle" || (id && id.indexOf("candle") === 0)) {
           const wrap = document.createElement("div");
           wrap.className = "piece candle";
           wrap.style.width = ww + "px";

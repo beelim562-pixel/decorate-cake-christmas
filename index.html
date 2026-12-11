@@ -361,7 +361,11 @@
       <button class="item" data-id="chocolate-shard"><img src="img/chocolate-shard.png" alt="">Chocolate</button>
       <button class="item" data-id="chocolate-ball"><img src="img/chocolate-ball.png" alt="">Choco ball</button>
       <button class="item" data-id="cream-dollop"><img src="img/cream-dollop.png" alt="">Cream 忌廉</button>
-      <button class="item" data-id="candle"><img src="img/candle.png" alt="">Candle</button>
+      <button class="item" data-id="candle"><img src="img/candle.png" alt="">Red</button>
+      <button class="item" data-id="candle-yellow"><img src="img/candle-yellow.png" alt="">Yellow</button>
+      <button class="item" data-id="candle-blue"><img src="img/candle-blue.png" alt="">Blue</button>
+      <button class="item" data-id="candle-green"><img src="img/candle-green.png" alt="">Green</button>
+      <button class="item" data-id="candle-pink"><img src="img/candle-pink.png" alt="">Pink</button>
       <button class="item" type="button" id="sprinkleBtn">Sprinkles 彩針</button>
     </aside>
     <div class="stage-wrap">
@@ -414,7 +418,11 @@
       "chocolate-shard": { src: "img/chocolate-shard.png", w: 58 },
       "chocolate-ball": { src: "img/chocolate-ball.png", w: 42 },
       "cream-dollop": { src: "img/cream-dollop.png", w: 68 },
-      candle: { src: "img/candle.png", w: 26, flame: true }
+      candle: { src: "img/candle.png", w: 26, flame: true },
+      "candle-yellow": { src: "img/candle-yellow.png", w: 26, flame: true },
+      "candle-blue": { src: "img/candle-blue.png", w: 26, flame: true },
+      "candle-green": { src: "img/candle-green.png", w: 26, flame: true },
+      "candle-pink": { src: "img/candle-pink.png", w: 26, flame: true }
     };
     const SAUCES = {
       cream: { src: "img/bottle-cream.png", mid: "#f3e9dc", hi: "#ffffff", sh: "#8d6a4c", w: 6.2 },
@@ -826,7 +834,7 @@
         if (!src) return;
         const r = (src.tagName === "IMG" && p !== src) ? src.getBoundingClientRect() : p.getBoundingClientRect();
         o.drawImage(src, r.left - sr.left, r.top - sr.top, r.width, r.height);
-        if (p.dataset.id === "candle") {
+        if (p.classList.contains("candle")) {
           const fx = r.left - sr.left + r.width / 2;
           const fy = r.top - sr.top - 6;
           const g = o.createRadialGradient(fx, fy, 1, fx, fy, 10);
