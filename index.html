@@ -815,35 +815,46 @@
 
     function packCard() {
       if (drawing) commitStroke();
-      const sr = stage.getBoundingClientRect();
+      const cake = document.getElementById("cake");
+      const cr = cake.getBoundingClientRect();
       const p = [];
       stage.querySelectorAll(".piece").forEach((el) => {
         const r = el.getBoundingClientRect();
         p.push([
           ITEM_IDS.indexOf(el.dataset.id),
-          Math.round(((r.left - sr.left) / sr.width) * 1000),
-          Math.round(((r.top - sr.top) / sr.height) * 1000),
-          Math.round((r.width / sr.width) * 1000)
+          Math.round(((r.left - cr.left) / cr.width) * 1000),
+          Math.round(((r.top - cr.top) / cr.height) * 1000),
+          Math.round((r.width / cr.width) * 1000)
         ]);
       });
       const s = savedStrokes.map((st) => [
         SAUCE_IDS.indexOf(st.id),
-        st.pts.filter((_, i) => i % 3 === 0).map((pt) => [
-          Math.round((pt[0] / sr.width) * 1000),
-          Math.round((pt[1] / sr.height) * 1000)
-        ])
+        st.pts.filter((_, i) => i % 2 === 0).map((pt) => {
+          const sr = stage.getBoundingClientRect();
+          const x = sr.left + pt[0];
+          const y = sr.top + pt[1];
+          return [
+            Math.round(((x - cr.left) / cr.width) * 1000),
+            Math.round(((y - cr.top) / cr.height) * 1000)
+          ];
+        })
       ]);
       const k = Composite.allBodies(world)
         .filter((b) => b.label === "sprinkle")
         .slice(0, 40)
-        .map((b) => [
-          Math.round((b.position.x / sr.width) * 1000),
-          Math.round((b.position.y / sr.height) * 1000),
-          Math.round(b.angle * 8),
-          Math.max(0, SPRINKLE_COLORS.indexOf(b.render.fillStyle)),
-          Math.round(b.sw * 8),
-          Math.round(b.sh * 8)
-        ]);
+        .map((b) => {
+          const sr = stage.getBoundingClientRect();
+          const x = sr.left + b.position.x;
+          const y = sr.top + b.position.y;
+          return [
+            Math.round(((x - cr.left) / cr.width) * 1000),
+            Math.round(((y - cr.top) / cr.height) * 1000),
+            Math.round(b.angle * 8),
+            Math.max(0, SPRINKLE_COLORS.indexOf(b.render.fillStyle)),
+            Math.round((b.sw / cr.width) * 1000),
+            Math.round((b.sh / cr.width) * 1000)
+          ];
+        });
       return { n: (document.getElementById("byname").value || "").trim(), p, s, k };
     }
 
