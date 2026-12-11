@@ -329,6 +329,8 @@
       color: #2a1c16;
       border-radius: 18px;
       padding: 18px;
+      max-height: 90dvh;
+      overflow: auto;
     }
     .pop h2 { margin: 0 0 12px; font-size: 22px; }
     .pop label { display: block; font-weight: 800; margin: 10px 0 6px; }
@@ -360,6 +362,14 @@
     }
     .swatch.on { border-color: #2a1c16; }
     .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+    .picks { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+    .picks button {
+      flex: 0 1 auto;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: #fff;
+      color: #2a1c16;
+    }
   </style>
 </head>
 <body>
@@ -400,8 +410,12 @@
   <div class="pop" id="editMsg">
     <div class="box">
       <h2>Your message</h2>
-      <label>To 上款 <input id="msgTo" maxlength="40" placeholder="Dear Mum" autocomplete="off"></label>
-      <label>From 下款 <input id="msgFrom" maxlength="40" placeholder="Love, Amy" autocomplete="off"></label>
+      <label>To 上款</label>
+      <div class="picks" id="toPicks"></div>
+      <input id="msgTo" maxlength="40" placeholder="Dear Mum / Merry Christmas" autocomplete="off">
+      <label>From 下款</label>
+      <div class="picks" id="fromPicks"></div>
+      <input id="msgFrom" maxlength="40" placeholder="Love, Amy" autocomplete="off">
       <label>Colour</label>
       <div class="swatches" id="swatches"></div>
       <div class="row">
@@ -1057,6 +1071,17 @@
       };
       document.getElementById("swatches").appendChild(b);
     });
+    function addPicks(id, words, target) {
+      words.forEach((w) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = w;
+        b.onclick = () => { target.value = w; target.focus(); };
+        document.getElementById(id).appendChild(b);
+      });
+    }
+    addPicks("toPicks", ["Merry Christmas", "Happy Holidays", "Dear friend", "Thank you"], document.getElementById("msgTo"));
+    addPicks("fromPicks", ["Love", "From me", "Your friend", "With love"], document.getElementById("msgFrom"));
 
     async function sendCardLink() {
       document.getElementById("askMsg").classList.remove("show");
