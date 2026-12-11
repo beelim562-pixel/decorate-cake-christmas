@@ -86,6 +86,7 @@
       cursor: pointer;
     }
     #clear { background: transparent; color: #f4e6d4; border: 1px solid #c9b09c; }
+    #undo { background: #5a463c; color: #f4e6d4; }
     #save { background: #c45c4a; color: #fff; }
     #wa { background: #25D366; color: #fff; }
     #nameBtn { background: #4a6fa5; color: #fff; }
@@ -371,6 +372,7 @@
     <div class="stage-wrap">
       <div class="tools">
         <button id="clear" type="button">Clear</button>
+        <button id="undo" type="button">Undo</button>
         <button id="save" type="button">Save photo</button>
         <button id="wa" type="button">WhatsApp</button>
         <button id="nameBtn" type="button">Name</button>
@@ -443,6 +445,7 @@
     let drawing = false;
     let creamDrawn = false;
     let savedStrokes = [];
+    let history = [];
     let pts = [];
     let dpr = 1;
 
@@ -548,6 +551,7 @@
       const live = Composite.allBodies(world).filter((b) => b.label === "sprinkle").length;
       if (live > 420) return;
       const t = engine.timing.timestamp;
+      const added = [];
       for (let i = 0; i < 55; i++) {
         const sw = 7 + Math.random() * 3;
         const sh = 1.8 + Math.random() * 0.8;
@@ -568,7 +572,9 @@
         grain.born = t;
         Body.setVelocity(grain, { x: (Math.random() - 0.5) * 0.5, y: 0.6 });
         Composite.add(world, grain);
+        added.push(grain);
       }
+      history.push({ type: "sprinkles", bodies: added });
       checkMission();
     }
 
@@ -647,6 +653,7 @@
         drawTube(bake, pts, SAUCES[sauceId]);
         if (sauceId === "cream") creamDrawn = true;
         savedStrokes.push({ id: sauceId, pts: pts.map((p) => [p.x, p.y]) });
+        history.push({ type: "stroke" });
       }
       pts = [];
       const r = stage.getBoundingClientRect();
@@ -706,6 +713,7 @@
       }
       stage.appendChild(el);
       makeDrag(el);
+      history.push({ type: "piece", el });
       checkMission();
     }
 
@@ -738,7 +746,10 @@
         const br = bin.getBoundingClientRect();
         const hit = e.clientX >= br.left && e.clientX <= br.right && e.clientY >= br.top && e.clientY <= br.bottom;
         bin.classList.remove("hot");
-        if (hit) el.remove();
+        if (hit) {
+          history.push({ type: "remove", el });
+          el.remove();
+        }
       });
     }
 
@@ -746,7 +757,10 @@
     bin.onclick = (e) => {
       e.stopPropagation();
       const picked = stage.querySelector(".piece.picked");
-      if (picked) picked.remove();
+      if (picked) {
+        history.push({ type: "remove", el: picked });
+        picked.remove();
+      }
     };
 
     document.querySelectorAll(".item[data-id]").forEach((btn) => {
@@ -805,9 +819,35 @@
       pts = [];
       creamDrawn = false;
       savedStrokes = [];
+      history = [];
       setSauce(null);
     }
     document.getElementById("clear").onclick = () => resetCake();
+
+    function redrawBake() {
+      const r = stage.getBoundingClientRect();
+      bake.clearRect(0, 0, r.width, r.height);
+      creamDrawn = false;
+      savedStrokes.forEach((st) => {
+        const points = st.pts.map((p) => (Array.isArray(p) ? { x: p[0], y: p[1] } : p));
+        drawTube(bake, points, SAUCES[st.id]);
+        if (st.id === "cream") creamDrawn = true;
+      });
+    }
+
+    document.getElementById("undo").onclick = () => {
+      const h = history.pop();
+      if (!h) return;
+      if (h.type === "piece" && h.el) h.el.remove();
+      if (h.type === "remove" && h.el) stage.appendChild(h.el);
+      if (h.type === "stroke") {
+        savedStrokes.pop();
+        redrawBake();
+      }
+      if (h.type === "sprinkles" && h.bodies) {
+        h.bodies.forEach((b) => Composite.remove(world, b));
+      }
+    };
 
     function snapshot() {
       if (drawing) commitStroke();
