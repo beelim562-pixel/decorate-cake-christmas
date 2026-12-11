@@ -822,7 +822,8 @@
         p.push([
           ITEM_IDS.indexOf(el.dataset.id),
           Math.round(((r.left - sr.left) / sr.width) * 1000),
-          Math.round(((r.top - sr.top) / sr.height) * 1000)
+          Math.round(((r.top - sr.top) / sr.height) * 1000),
+          Math.round((r.width / sr.width) * 1000)
         ]);
       });
       const s = savedStrokes.map((st) => [

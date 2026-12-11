@@ -106,21 +106,30 @@
       transform: translate(-50%, -50%);
       pointer-events: none;
     }
-    .cakebox canvas, .cakebox .piece {
+    .cakebox canvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
     }
-    .cakebox .piece { inset: auto; }
+    .cakebox .piece {
+      position: absolute;
+      height: auto;
+      max-width: 28%;
+      pointer-events: none;
+    }
     .by {
       position: absolute;
-      right: 10px; bottom: 8px;
+      left: 10px;
+      right: 10px;
+      bottom: 8px;
+      z-index: 8;
       color: #f4e6d4;
       font-weight: 800;
       text-shadow: 0 1px 4px #000;
-      font-size: 14px;
+      font-size: 15px;
+      text-align: right;
     }
     .again {
       margin-top: 18px;
@@ -253,7 +262,7 @@
         const img = document.createElement("img");
         img.className = "piece";
         img.src = "img/" + id + ".png";
-        const ww = ITEM_W[row[0]] || 64;
+        const ww = row[3] != null ? (row[3] / 1000 * w) : Math.min(w * 0.22, ITEM_W[row[0]] || 64);
         img.style.width = ww + "px";
         img.style.left = (row[1] / 1000 * w) + "px";
         img.style.top = (row[2] / 1000 * h) + "px";
