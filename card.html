@@ -33,17 +33,51 @@
       flex-direction: column;
       justify-content: flex-end;
     }
+    .letter {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      bottom: 22%;
+      height: 12%;
+      background: #6e4a3a;
+      overflow: hidden;
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      transition: height .7s ease, bottom .7s ease, opacity .3s;
+    }
+    .env.open .letter {
+      height: 168%;
+      bottom: 42%;
+      left: 4%;
+      right: 4%;
+      z-index: 5;
+      opacity: 1;
+      box-shadow: 0 10px 24px rgba(0,0,0,.25);
+    }
     .paper {
       display: none;
-      width: min(92vw, 360px);
-      padding: 12px 14px;
-      background:
-        repeating-linear-gradient(#fffaf2 0 26px, #ead9c4 26px 27px);
+      width: auto;
+      margin: 8px 8px 0;
+      padding: 10px 12px;
+      background: repeating-linear-gradient(#fffaf2 0 24px, #ead9c4 24px 25px);
       border: 1px solid #d4c2a8;
-      box-shadow: inset 0 0 0 5px #f4e8d6, 0 8px 16px rgba(44,36,22,.14);
-      border-radius: 4px;
+      box-shadow: inset 0 0 0 4px #f4e8d6;
+      border-radius: 3px;
+      z-index: 6;
+      flex: 0 0 auto;
     }
     .paper.show { display: block; }
+    .cakebox {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      background: #6e4a3a;
+      overflow: hidden;
+    }
     .env {
       width: 100%;
       aspect-ratio: 5 / 3.2;
@@ -81,35 +115,6 @@
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #c45c4a, #7a2c2c);
       z-index: 4;
-    }
-    .letter {
-      position: absolute;
-      left: 7%;
-      right: 7%;
-      bottom: 22%;
-      height: 12%;
-      background: #6e4a3a;
-      overflow: hidden;
-      z-index: 1;
-      opacity: 0;
-      pointer-events: none;
-      transition: height .7s ease, bottom .7s ease, opacity .3s;
-    }
-    .env.open .letter {
-      height: 128%;
-      bottom: 52%;
-      left: 4%;
-      right: 4%;
-      z-index: 5;
-      opacity: 1;
-      box-shadow: 0 10px 24px rgba(0,0,0,.25);
-    }
-    .cakebox {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      background: #6e4a3a;
-      overflow: hidden;
     }
     .cakebox img.base {
       position: absolute;
@@ -236,13 +241,13 @@
   <div class="stage">
     <p class="hint" id="hint">Tap the envelope</p>
     <p class="designed">designed by Bernice Lam</p>
-    <div class="paper" id="paper">
-      <p class="note" id="noteTo"></p>
-      <p class="note from" id="noteFrom"></p>
-    </div>
     <div class="hold">
       <button class="env" id="env" type="button">
         <div class="letter">
+          <div class="paper" id="paper">
+            <p class="note" id="noteTo"></p>
+            <p class="note from" id="noteFrom"></p>
+          </div>
           <div class="cakebox" id="box">
             <img class="base" src="img/cake.png" alt="">
             <canvas id="sauce"></canvas>
@@ -444,11 +449,11 @@
       make.classList.add("show");
       bgm.volume = 0.45;
       bgm.play().catch(() => {});
+      typeMessage();
       setTimeout(() => {
         const base = document.querySelector("img.base");
         if (base && !base.complete) base.onload = () => render(data);
         render(data);
-        typeMessage();
       }, 720);
     });
     again.onclick = () => {
