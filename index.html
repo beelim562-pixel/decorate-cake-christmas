@@ -827,14 +827,14 @@
       });
       const s = savedStrokes.map((st) => [
         SAUCE_IDS.indexOf(st.id),
-        st.pts.filter((_, i) => i % 2 === 0).map((pt) => [
+        st.pts.filter((_, i) => i % 3 === 0).map((pt) => [
           Math.round((pt[0] / sr.width) * 1000),
           Math.round((pt[1] / sr.height) * 1000)
         ])
       ]);
       const k = Composite.allBodies(world)
         .filter((b) => b.label === "sprinkle")
-        .slice(0, 100)
+        .slice(0, 40)
         .map((b) => [
           Math.round((b.position.x / sr.width) * 1000),
           Math.round((b.position.y / sr.height) * 1000),
@@ -846,24 +846,37 @@
       return { n: (document.getElementById("byname").value || "").trim(), p, s, k };
     }
 
+    async function shortLink(longUrl) {
+      try {
+        const r = await fetch("https://is.gd/create.php?format=json&url=" + encodeURIComponent(longUrl));
+        const j = await r.json();
+        if (j && j.shorturl) return j.shorturl;
+      } catch (e) {}
+      return longUrl;
+    }
+
     document.getElementById("cardBtn").onclick = async () => {
       const json = JSON.stringify(packCard());
       const hash = btoa(unescape(encodeURIComponent(json))).replace(/=+$/, "");
-      const url = new URL("card.html", location.href).href.split("#")[0] + "#" + hash;
-      const text = "A cake card for you";
+      const longUrl = new URL("card.html", location.href).href.split("#")[0] + "#" + hash;
+      toast("Making link…");
+      const url = await shortLink(longUrl);
+      const msg = url + "\nA card for you";
       try {
         if (navigator.share) {
-          await navigator.share({ title: "Cake card", text, url });
+          await navigator.share({ text: msg });
           return;
         }
       } catch (err) {
         if (err && err.name === "AbortError") return;
       }
       try {
-        await navigator.clipboard.writeText(url);
+        await navigator.clipboard.writeText(msg);
         toast("Link copied");
-      } catch (e) {}
-      window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + url), "_blank");
+      } catch (e) {
+        toast(url);
+      }
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
     };
 
     document.getElementById("save").onclick = () => {
