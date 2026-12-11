@@ -132,6 +132,26 @@
     }
     .piece:active { cursor: grabbing; }
     .piece.picked { outline: 3px solid #f0c36a; outline-offset: 2px; }
+    .piece.candle { overflow: visible; }
+    .piece.candle img { width: 100%; height: auto; display: block; pointer-events: none; }
+    .flame {
+      position: absolute;
+      left: 50%;
+      top: -18px;
+      width: 12px;
+      height: 22px;
+      margin-left: -6px;
+      pointer-events: none;
+      border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+      background: radial-gradient(circle at 50% 70%, #fff6d2 0 18%, #ffd54a 32%, #ff8a1a 68%, rgba(255,80,0,0) 100%);
+      box-shadow: 0 0 10px 3px rgba(255,160,40,.75);
+      animation: flicker .18s ease-in-out infinite alternate;
+      transform-origin: 50% 100%;
+    }
+    @keyframes flicker {
+      from { transform: scale(0.92, 0.88) rotate(-6deg); opacity: .88; }
+      to { transform: scale(1.08, 1.18) rotate(7deg); opacity: 1; }
+    }
     #bin {
       position: absolute;
       right: 10px;
@@ -341,6 +361,7 @@
       <button class="item" data-id="chocolate-shard"><img src="img/chocolate-shard.png" alt="">Chocolate</button>
       <button class="item" data-id="chocolate-ball"><img src="img/chocolate-ball.png" alt="">Choco ball</button>
       <button class="item" data-id="cream-dollop"><img src="img/cream-dollop.png" alt="">Cream 忌廉</button>
+      <button class="item" data-id="candle"><img src="img/candle.png" alt="">Candle</button>
       <button class="item" type="button" id="sprinkleBtn">Sprinkles 彩針</button>
     </aside>
     <div class="stage-wrap">
@@ -392,7 +413,8 @@
       gift: { src: "img/gift.png", w: 58 },
       "chocolate-shard": { src: "img/chocolate-shard.png", w: 58 },
       "chocolate-ball": { src: "img/chocolate-ball.png", w: 42 },
-      "cream-dollop": { src: "img/cream-dollop.png", w: 68 }
+      "cream-dollop": { src: "img/cream-dollop.png", w: 68 },
+      candle: { src: "img/candle.png", w: 26, flame: true }
     };
     const SAUCES = {
       cream: { src: "img/bottle-cream.png", mid: "#f3e9dc", hi: "#ffffff", sh: "#8d6a4c", w: 6.2 },
@@ -655,17 +677,27 @@
       if (!spec) return;
       setSauce(null);
       const rect = stage.getBoundingClientRect();
-      const img = document.createElement("img");
-      img.src = spec.src;
-      img.alt = "";
-      img.className = "piece";
-      img.dataset.id = id;
-      img.style.width = spec.w + "px";
-      img.style.left = (clientX - rect.left - spec.w / 2) + "px";
-      img.style.top = (clientY - rect.top - spec.w / 2) + "px";
-      img.style.zIndex = "12";
-      stage.appendChild(img);
-      makeDrag(img);
+      const el = document.createElement(spec.flame ? "div" : "img");
+      el.className = spec.flame ? "piece candle" : "piece";
+      el.dataset.id = id;
+      el.style.width = spec.w + "px";
+      el.style.left = (clientX - rect.left - spec.w / 2) + "px";
+      el.style.top = (clientY - rect.top - spec.w / 2) + "px";
+      el.style.zIndex = "12";
+      if (spec.flame) {
+        const img = document.createElement("img");
+        img.src = spec.src;
+        img.alt = "";
+        el.appendChild(img);
+        const flame = document.createElement("span");
+        flame.className = "flame";
+        el.appendChild(flame);
+      } else {
+        el.src = spec.src;
+        el.alt = "";
+      }
+      stage.appendChild(el);
+      makeDrag(el);
       checkMission();
     }
 
@@ -790,8 +822,22 @@
       o.drawImage(sauceBake, 0, 0, w, h);
       o.drawImage(sauce, 0, 0, w, h);
       stage.querySelectorAll(".piece").forEach((p) => {
-        const r = p.getBoundingClientRect();
-        o.drawImage(p, r.left - sr.left, r.top - sr.top, r.width, r.height);
+        const src = p.tagName === "IMG" ? p : p.querySelector("img");
+        if (!src) return;
+        const r = (src.tagName === "IMG" && p !== src) ? src.getBoundingClientRect() : p.getBoundingClientRect();
+        o.drawImage(src, r.left - sr.left, r.top - sr.top, r.width, r.height);
+        if (p.dataset.id === "candle") {
+          const fx = r.left - sr.left + r.width / 2;
+          const fy = r.top - sr.top - 6;
+          const g = o.createRadialGradient(fx, fy, 1, fx, fy, 10);
+          g.addColorStop(0, "#fff6d2");
+          g.addColorStop(0.35, "#ffd54a");
+          g.addColorStop(1, "rgba(255,120,0,0)");
+          o.fillStyle = g;
+          o.beginPath();
+          o.ellipse(fx, fy, 5, 9, 0, 0, Math.PI * 2);
+          o.fill();
+        }
       });
       o.drawImage(sprinkles, 0, 0, w, h);
       const name = (document.getElementById("byname").value || "").trim() || "____";
