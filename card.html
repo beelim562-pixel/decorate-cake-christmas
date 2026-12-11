@@ -144,13 +144,34 @@
       background: #2c2416;
       color: #f4efe6;
     }
-    .again.show { display: block; }
+    .again.show, .make.show { display: block; }
     .again { margin: 0; }
+    .make {
+      margin: 0;
+      display: none;
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font: inherit;
+      font-weight: 800;
+      background: #c45c4a;
+      color: #fff;
+      text-decoration: none;
+      text-align: center;
+    }
+    .designed {
+      font-size: 12px;
+      font-weight: 700;
+      margin: 0;
+      color: #5c5346;
+    }
   </style>
 </head>
 <body>
+  <audio id="bgm" src="audio/jingle-bells.mp3" loop preload="auto"></audio>
   <div class="stage">
     <p class="hint" id="hint">Tap the envelope</p>
+    <p class="designed">designed by Bernice Lam</p>
     <div class="hold">
       <button class="env" id="env" type="button">
         <div class="letter">
@@ -167,6 +188,7 @@
       </button>
     </div>
     <button class="again" id="again" type="button">Open again</button>
+    <a class="make" id="make" href="index.html">create my card</a>
   </div>
   <script>
     const ITEM_IDS = ["strawberry","blueberry","cherry","grape","raspberry","kiwi","orange","banana","mint","santa","snowman","tree","reindeer","gift","chocolate-shard","chocolate-ball","cream-dollop"];
@@ -279,11 +301,16 @@
     const data = loadData();
     const env = document.getElementById("env");
     const again = document.getElementById("again");
+    const make = document.getElementById("make");
     const hint = document.getElementById("hint");
+    const bgm = document.getElementById("bgm");
     env.addEventListener("click", () => {
       env.classList.add("open");
       hint.textContent = data.n ? ("A cake from " + data.n) : "A cake for you";
       again.classList.add("show");
+      make.classList.add("show");
+      bgm.volume = 0.45;
+      bgm.play().catch(() => {});
       setTimeout(() => {
         const base = document.querySelector("img.base");
         if (base && !base.complete) base.onload = () => render(data);
@@ -294,6 +321,9 @@
       env.classList.remove("open");
       hint.textContent = "Tap the envelope";
       again.classList.remove("show");
+      make.classList.remove("show");
+      bgm.pause();
+      bgm.currentTime = 0;
     };
   </script>
 </body>
