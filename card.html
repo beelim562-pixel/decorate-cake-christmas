@@ -226,7 +226,9 @@
       font-size: 20px;
       line-height: 1.5;
     }
-    .note.from { margin-top: 6px; font-size: 18px; }
+    .note.to { text-align: left; font-size: 18px; }
+    .note.msg { text-align: center; margin-top: 8px; }
+    .note.from { text-align: right; margin-top: 8px; font-size: 18px; }
     .tw {
       opacity: 0;
       display: inline-block;
@@ -262,7 +264,8 @@
       <button class="env" id="env" type="button">
         <div class="letter">
           <div class="paper" id="paper">
-            <p class="note" id="noteTo"></p>
+            <p class="note to" id="noteTo"></p>
+            <p class="note msg" id="noteMsg"></p>
             <p class="note from" id="noteFrom"></p>
           </div>
           <div class="cakebox" id="box">
@@ -294,13 +297,13 @@
     function loadData() {
       const q = new URLSearchParams(location.search).get("c") || "";
       const raw = q || (location.hash || "").replace(/^#/, "");
-      if (!raw) return { n: "", t: "", f: "", c: 0, p: [], s: [], k: [] };
+      if (!raw) return { n: "", t: "", m: "", f: "", c: 0, p: [], s: [], k: [] };
       try {
         let b64 = decodeURIComponent(raw).replace(/-/g, "+").replace(/_/g, "/");
         while (b64.length % 4) b64 += "=";
         return JSON.parse(decodeURIComponent(escape(atob(b64))));
       } catch (e) {
-        return { n: "", t: "", f: "", c: 0, p: [], s: [], k: [] };
+        return { n: "", t: "", m: "", f: "", c: 0, p: [], s: [], k: [] };
       }
     }
 
@@ -412,6 +415,7 @@
     const bgm = document.getElementById("bgm");
     const paper = document.getElementById("paper");
     const noteTo = document.getElementById("noteTo");
+    const noteMsg = document.getElementById("noteMsg");
     const noteFrom = document.getElementById("noteFrom");
     let typeTimer = 0;
     const spark = FONT_COLORS[data.c || 0] || FONT_COLORS[0];
@@ -423,6 +427,7 @@
         typeTimer = 0;
       }
       noteTo.innerHTML = "";
+      noteMsg.innerHTML = "";
       noteFrom.innerHTML = "";
     }
 
@@ -437,14 +442,16 @@
 
     function typeMessage() {
       clearType();
-      const to = (data.t || data.m || "").trim();
+      const to = (data.t || "").trim();
+      const body = (data.m || "").trim();
       const from = (data.f || "").trim();
-      if (!to && !from) {
+      if (!to && !body && !from) {
         paper.classList.remove("show");
         return;
       }
       paper.classList.add("show");
       fillChars(noteTo, to);
+      fillChars(noteMsg, body);
       fillChars(noteFrom, from);
       const chars = Array.from(document.querySelectorAll(".tw"));
       let i = 0;

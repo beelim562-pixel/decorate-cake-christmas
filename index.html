@@ -410,10 +410,13 @@
   <div class="pop" id="editMsg">
     <div class="box">
       <h2>Your message</h2>
-      <label>To 上款</label>
+      <label>上款 To</label>
       <div class="picks" id="toPicks"></div>
-      <input id="msgTo" maxlength="40" placeholder="Dear Mum / Merry Christmas" autocomplete="off">
-      <label>From 下款</label>
+      <input id="msgTo" maxlength="40" placeholder="Dear Mum" autocomplete="off">
+      <label>Message</label>
+      <div class="picks" id="msgPicks"></div>
+      <input id="msgBody" maxlength="80" placeholder="Merry Christmas" autocomplete="off">
+      <label>下款 From</label>
       <div class="picks" id="fromPicks"></div>
       <input id="msgFrom" maxlength="40" placeholder="Love, Amy" autocomplete="off">
       <label>Colour</label>
@@ -1042,6 +1045,7 @@
       return {
         n: (document.getElementById("byname").value || "").trim(),
         t: (document.getElementById("msgTo").value || "").trim().slice(0, 40),
+        m: (document.getElementById("msgBody").value || "").trim().slice(0, 80),
         f: (document.getElementById("msgFrom").value || "").trim().slice(0, 40),
         c: msgColor,
         p, s, k
@@ -1080,7 +1084,8 @@
         document.getElementById(id).appendChild(b);
       });
     }
-    addPicks("toPicks", ["Merry Christmas", "Happy Holidays", "Dear friend", "Thank you"], document.getElementById("msgTo"));
+    addPicks("toPicks", ["Dear Mum", "Dear friend", "To you"], document.getElementById("msgTo"));
+    addPicks("msgPicks", ["Merry Christmas", "Happy Holidays", "Thank you"], document.getElementById("msgBody"));
     addPicks("fromPicks", ["Love", "From me", "Your friend", "With love"], document.getElementById("msgFrom"));
 
     async function sendCardLink() {
@@ -1114,11 +1119,13 @@
     };
     document.getElementById("msgNo").onclick = () => {
       document.getElementById("msgTo").value = "";
+      document.getElementById("msgBody").value = "";
       document.getElementById("msgFrom").value = "";
       sendCardLink();
     };
     document.getElementById("msgSkip").onclick = () => {
       document.getElementById("msgTo").value = "";
+      document.getElementById("msgBody").value = "";
       document.getElementById("msgFrom").value = "";
       sendCardLink();
     };
