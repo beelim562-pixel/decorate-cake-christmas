@@ -355,8 +355,28 @@
       font-size: 18px;
       cursor: pointer;
     }
-    #msgYes, #msgSend { background: #2f8f4e; color: #fff; }
-    #msgNo, #msgSkip { background: #d9cbb6; color: #2a1c16; }
+    #msgYes, #msgSend, #prevSend { background: #2f8f4e; color: #fff; }
+    #msgNo, #msgSkip, #prevBack { background: #d9cbb6; color: #2a1c16; }
+    .preview-cake {
+      width: 100%;
+      max-height: 38vh;
+      object-fit: contain;
+      background: #6e4a3a;
+      border-radius: 10px;
+      display: block;
+    }
+    .preview-paper {
+      margin-top: 10px;
+      padding: 12px;
+      background: repeating-linear-gradient(#fffaf2 0 24px, #ead9c4 24px 25px);
+      border: 1px solid #d4c2a8;
+      box-shadow: inset 0 0 0 4px #f4e8d6;
+      border-radius: 3px;
+      font-weight: 800;
+    }
+    .preview-paper .to { text-align: left; font-size: 16px; }
+    .preview-paper .msg { text-align: center; margin: 8px 0; font-size: 20px; }
+    .preview-paper .from { text-align: right; font-size: 16px; }
     .swatch {
       width: 44px; height: 44px; border-radius: 50%; border: 3px solid transparent; cursor: pointer;
     }
@@ -422,8 +442,23 @@
       <label>Colour</label>
       <div class="swatches" id="swatches"></div>
       <div class="row">
-        <button id="msgSend" type="button">Send</button>
+        <button id="msgSend" type="button">Preview</button>
         <button id="msgSkip" type="button">No message</button>
+      </div>
+    </div>
+  </div>
+  <div class="pop" id="prevMsg">
+    <div class="box">
+      <h2>Preview</h2>
+      <img class="preview-cake" id="prevCake" alt="cake">
+      <div class="preview-paper" id="prevPaper">
+        <div class="to" id="prevTo"></div>
+        <div class="msg" id="prevBody"></div>
+        <div class="from" id="prevFrom"></div>
+      </div>
+      <div class="row">
+        <button id="prevSend" type="button">Send</button>
+        <button id="prevBack" type="button">Back</button>
       </div>
     </div>
   </div>
@@ -1091,6 +1126,7 @@
     async function sendCardLink() {
       document.getElementById("askMsg").classList.remove("show");
       document.getElementById("editMsg").classList.remove("show");
+      document.getElementById("prevMsg").classList.remove("show");
       const json = JSON.stringify(packCard());
       const hash = btoa(unescape(encodeURIComponent(json))).replace(/=+$/, "");
       const longUrl = new URL("card.html", location.href).href.split("?")[0].split("#")[0] + "?c=" + encodeURIComponent(hash);
@@ -1114,6 +1150,23 @@
       window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
     }
 
+    function showPreview() {
+      document.getElementById("askMsg").classList.remove("show");
+      document.getElementById("editMsg").classList.remove("show");
+      const to = (document.getElementById("msgTo").value || "").trim();
+      const body = (document.getElementById("msgBody").value || "").trim();
+      const from = (document.getElementById("msgFrom").value || "").trim();
+      const paper = document.getElementById("prevPaper");
+      document.getElementById("prevTo").textContent = to;
+      document.getElementById("prevBody").textContent = body;
+      document.getElementById("prevFrom").textContent = from;
+      const color = FONT_COLORS[msgColor] || FONT_COLORS[0];
+      paper.style.color = color;
+      paper.style.display = (to || body || from) ? "block" : "none";
+      document.getElementById("prevCake").src = snapshot().toDataURL("image/jpeg", 0.82);
+      document.getElementById("prevMsg").classList.add("show");
+    }
+
     document.getElementById("cardBtn").onclick = () => {
       document.getElementById("askMsg").classList.add("show");
     };
@@ -1121,20 +1174,25 @@
       document.getElementById("msgTo").value = "";
       document.getElementById("msgBody").value = "";
       document.getElementById("msgFrom").value = "";
-      sendCardLink();
+      showPreview();
     };
     document.getElementById("msgSkip").onclick = () => {
       document.getElementById("msgTo").value = "";
       document.getElementById("msgBody").value = "";
       document.getElementById("msgFrom").value = "";
-      sendCardLink();
+      showPreview();
     };
     document.getElementById("msgYes").onclick = () => {
       document.getElementById("askMsg").classList.remove("show");
       document.getElementById("editMsg").classList.add("show");
       document.getElementById("msgTo").focus();
     };
-    document.getElementById("msgSend").onclick = () => sendCardLink();
+    document.getElementById("msgSend").onclick = () => showPreview();
+    document.getElementById("prevBack").onclick = () => {
+      document.getElementById("prevMsg").classList.remove("show");
+      document.getElementById("editMsg").classList.add("show");
+    };
+    document.getElementById("prevSend").onclick = () => sendCardLink();
 
     document.getElementById("save").onclick = () => {
       const a = document.createElement("a");
