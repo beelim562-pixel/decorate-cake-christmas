@@ -244,16 +244,20 @@
       opacity: 0;
       display: inline-block;
       animation: none;
-      color: #2c2416;
-      -webkit-text-fill-color: #2c2416;
+      color: var(--spark);
+      -webkit-text-fill-color: var(--spark);
     }
     .tw.on {
       opacity: 1;
-      color: #2c2416;
-      -webkit-text-fill-color: #2c2416;
+      color: var(--spark);
+      -webkit-text-fill-color: var(--spark);
       background: none;
       filter: none;
-      text-shadow: 0 0 8px var(--spark), 0 1px 0 #fff;
+      text-shadow:
+        -1.5px -1.5px 0 #4a3424,
+         1.5px -1.5px 0 #4a3424,
+        -1.5px  1.5px 0 #4a3424,
+         1.5px  1.5px 0 #4a3424;
       animation: wiggle .7s ease-in-out infinite;
     }
     @keyframes shine {
