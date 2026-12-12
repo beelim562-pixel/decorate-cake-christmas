@@ -402,6 +402,27 @@
       background: #fff;
       color: #2a1c16;
     }
+    .stepbox {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      width: min(94vw, 560px);
+    }
+    .step-main { flex: 1; min-width: 0; }
+    .step-main h2 { font-size: 22px; margin: 0 0 12px; line-height: 1.3; }
+    .step-lvl { margin: 0 0 8px; color: #7a4a28; font-weight: 800; }
+    .step-gif {
+      width: 42%;
+      max-width: 220px;
+      height: auto;
+      border-radius: 12px;
+      background: #1a120e;
+      image-rendering: auto;
+    }
+    @media (max-width: 520px) {
+      .stepbox { flex-direction: column-reverse; }
+      .step-gif { width: min(70vw, 220px); }
+    }
   </style>
 </head>
 <body>
@@ -470,6 +491,16 @@
         <button id="prevSend" type="button">Send</button>
         <button id="prevBack" type="button">Back</button>
       </div>
+    </div>
+  </div>
+  <div class="pop" id="stepPop">
+    <div class="box stepbox">
+      <div class="step-main">
+        <p class="step-lvl" id="stepLvl"></p>
+        <h2 id="stepText"></h2>
+        <div class="row"><button id="stepGo" type="button">OK</button></div>
+      </div>
+      <img class="step-gif" id="stepGif" alt="">
     </div>
   </div>
   <div class="wrap">
@@ -1232,16 +1263,16 @@
     };
 
     const TASKS = [
-      { level: 1, name: "Look", text: "Put a strawberry.", need: { strawberry: 1 } },
-      { level: 1, name: "Look", text: "Put Santa.", need: { santa: 1 } },
-      { level: 2, name: "Count", text: "Put 2 cherries.", need: { cherry: 2 } },
-      { level: 2, name: "Count", text: "Put 3 blueberries.", need: { blueberry: 3 }, rank: "Baker" },
-      { level: 3, name: "Christmas", text: "Put a snowman.", need: { snowman: 1 } },
-      { level: 3, name: "Christmas", text: "Put a tree and a gift.", need: { tree: 1, gift: 1 } },
-      { level: 4, name: "Cream", text: "Put 2 cream dollops.", need: { "cream-dollop": 2 } },
-      { level: 4, name: "Cream", text: "Draw cream.", need: { draw: true }, done: true, rank: "Christmas Baker" },
-      { level: 5, name: "Finish", text: "Add sprinkles.", need: { sprinkles: true } },
-      { level: 5, name: "Finish", text: "Write your name.", need: { name: true }, rank: "Star Baker", done: true }
+      { level: 1, name: "Look", text: "Put a strawberry.", need: { strawberry: 1 }, gif: "img/elf-decorate.gif" },
+      { level: 1, name: "Look", text: "Put Santa.", need: { santa: 1 }, gif: "img/santa-pixel.gif" },
+      { level: 2, name: "Count", text: "Put 2 cherries.", need: { cherry: 2 }, gif: "img/elf-decorate.gif" },
+      { level: 2, name: "Count", text: "Put 3 blueberries.", need: { blueberry: 3 }, rank: "Baker", gif: "img/elf-decorate.gif" },
+      { level: 3, name: "Christmas", text: "Put a snowman.", need: { snowman: 1 }, gif: "img/santa-pixel.gif" },
+      { level: 3, name: "Christmas", text: "Put a tree and a gift.", need: { tree: 1, gift: 1 }, gif: "img/santa-pixel.gif" },
+      { level: 4, name: "Cream", text: "Put 2 cream dollops.", need: { "cream-dollop": 2 }, gif: "img/elf-icing.gif" },
+      { level: 4, name: "Cream", text: "Draw cream.", need: { draw: true }, done: true, rank: "Christmas Baker", gif: "img/elf-icing.gif" },
+      { level: 5, name: "Finish", text: "Add sprinkles.", need: { sprinkles: true }, gif: "img/elf-decorate.gif" },
+      { level: 5, name: "Finish", text: "Write your name.", need: { name: true }, rank: "Star Baker", done: true, gif: "img/elf-pack.gif" }
     ];
     let missionOn = false;
     let taskI = 0;
@@ -1278,9 +1309,11 @@
       document.getElementById("missionBar").classList.add("show");
       resetCake();
       showTask();
+      openStepTab(TASKS[0], "Let's start");
     };
     document.getElementById("mHome").onclick = () => {
       missionOn = false;
+      document.getElementById("stepPop").classList.remove("show");
       document.getElementById("missionBar").classList.remove("show");
       document.getElementById("mode").classList.remove("hide");
     };
@@ -1323,6 +1356,17 @@
       el.style.display = "block";
       setTimeout(() => { el.style.display = "none"; }, 1100);
     }
+    function openStepTab(t, title) {
+      document.getElementById("stepLvl").textContent = title || ("Level " + t.level + " · " + t.name);
+      document.getElementById("stepText").textContent = t.text;
+      const g = document.getElementById("stepGif");
+      g.src = t.gif || "img/santa-pixel.gif";
+      document.getElementById("stepPop").classList.add("show");
+    }
+    document.getElementById("stepGo").onclick = () => {
+      document.getElementById("stepPop").classList.remove("show");
+      document.getElementById("stepGif").src = "";
+    };
     function passTask() {
       if (advancing) return;
       advancing = true;
@@ -1340,13 +1384,13 @@
           missionOn = false;
           document.getElementById("missionBar").classList.remove("show");
           document.getElementById("mode").classList.remove("hide");
-          toast("All done!");
+          openStepTab({ text: "All done! Star Baker", level: 5, name: "Finish", gif: "img/elf-pack.gif" }, "★ You did it");
           return;
         }
-        if (next && next.level !== t.level) resetCake();
-        else resetCake();
+        resetCake();
         showTask();
-      }, 1200);
+        openStepTab(TASKS[taskI], (t.rank ? "★ " + t.rank + " · " : "★ Next · ") + "Level " + TASKS[taskI].level);
+      }, 900);
     }
     function checkMission() {
       if (!missionOn || advancing) return;
