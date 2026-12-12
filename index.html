@@ -262,6 +262,7 @@
       color: #2a1c16;
       background: #f4e6d4;
     }
+    #mDone { background: #2f8f4e; color: #fff; }
     .screen .row button { flex: 1; }
     #btnMissions { background: #c45c4a; color: #fff; }
     #btnStart { background: #2f8f4e; color: #fff; font-size: 22px; min-width: 200px; }
@@ -449,7 +450,7 @@
     <span class="lvl" id="mLevel">Level 1</span>
     <span class="ask" id="mAsk">Put a strawberry.</span>
     <span id="stars">☆☆☆☆☆☆☆☆☆☆</span>
-    <button id="mDone" type="button" hidden>Done</button>
+    <button id="mDone" type="button">Check</button>
     <button id="mHome" type="button">Home</button>
   </div>
   <div id="toast"></div>
@@ -1320,10 +1321,9 @@
     document.getElementById("mDone").onclick = () => {
       if (!missionOn || advancing) return;
       const t = TASKS[taskI];
-      if (!t || !t.done) return;
-      if (t.need.draw && !creamDrawn) return;
-      if (t.need.name && !(document.getElementById("byname").value || "").trim()) return;
-      passTask();
+      if (!t) return;
+      if (taskOk(t)) passTask();
+      else toast("Try again.");
     };
     document.getElementById("byname").addEventListener("input", checkMission);
 
@@ -1345,7 +1345,7 @@
       if (!t) return;
       document.getElementById("mLevel").textContent = "Level " + t.level + " " + t.name;
       document.getElementById("mAsk").textContent = t.text;
-      document.getElementById("mDone").hidden = !t.done;
+      document.getElementById("mDone").hidden = false;
       let s = "";
       for (let i = 0; i < TASKS.length; i++) s += i < starN ? "★" : "☆";
       document.getElementById("stars").textContent = s;
@@ -1392,12 +1392,7 @@
         openStepTab(TASKS[taskI], (t.rank ? "★ " + t.rank + " · " : "★ Next · ") + "Level " + TASKS[taskI].level);
       }, 900);
     }
-    function checkMission() {
-      if (!missionOn || advancing) return;
-      const t = TASKS[taskI];
-      if (!t || t.done) return;
-      if (taskOk(t)) passTask();
-    }
+    function checkMission() {}
   </script>
 </body>
 </html>
