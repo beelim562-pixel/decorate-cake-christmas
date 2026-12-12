@@ -357,26 +357,18 @@
     }
     #msgYes, #msgSend, #prevSend { background: #2f8f4e; color: #fff; }
     #msgNo, #msgSkip, #prevBack { background: #d9cbb6; color: #2a1c16; }
-    .preview-cake {
+    .preview-frame {
       width: 100%;
-      max-height: 38vh;
-      object-fit: contain;
-      background: #6e4a3a;
-      border-radius: 10px;
-      display: block;
+      height: min(58vh, 520px);
+      border: 0;
+      border-radius: 12px;
+      background: #d4c4ae;
     }
-    .preview-paper {
-      margin-top: 10px;
-      padding: 12px;
-      background: repeating-linear-gradient(#fffaf2 0 24px, #ead9c4 24px 25px);
-      border: 1px solid #d4c2a8;
-      box-shadow: inset 0 0 0 4px #f4e8d6;
-      border-radius: 3px;
+    .preview-tip {
+      margin: 0 0 8px;
       font-weight: 800;
+      font-size: 15px;
     }
-    .preview-paper .to { text-align: left; font-size: 16px; }
-    .preview-paper .msg { text-align: center; margin: 8px 0; font-size: 20px; }
-    .preview-paper .from { text-align: right; font-size: 16px; }
     .swatch {
       width: 44px; height: 44px; border-radius: 50%; border: 3px solid transparent; cursor: pointer;
     }
@@ -450,12 +442,8 @@
   <div class="pop" id="prevMsg">
     <div class="box">
       <h2>Preview</h2>
-      <img class="preview-cake" id="prevCake" alt="cake">
-      <div class="preview-paper" id="prevPaper">
-        <div class="to" id="prevTo"></div>
-        <div class="msg" id="prevBody"></div>
-        <div class="from" id="prevFrom"></div>
-      </div>
+      <p class="preview-tip">Tap the envelope to open</p>
+      <iframe class="preview-frame" id="prevFrame" title="Card preview" allow="autoplay"></iframe>
       <div class="row">
         <button id="prevSend" type="button">Send</button>
         <button id="prevBack" type="button">Back</button>
@@ -1127,9 +1115,8 @@
       document.getElementById("askMsg").classList.remove("show");
       document.getElementById("editMsg").classList.remove("show");
       document.getElementById("prevMsg").classList.remove("show");
-      const json = JSON.stringify(packCard());
-      const hash = btoa(unescape(encodeURIComponent(json))).replace(/=+$/, "");
-      const longUrl = new URL("card.html", location.href).href.split("?")[0].split("#")[0] + "?c=" + encodeURIComponent(hash);
+      document.getElementById("prevFrame").src = "about:blank";
+      const longUrl = cardUrl();
       toast("Making link…");
       const url = await shortLink(longUrl);
       const msg = url + "\nA card for you";
@@ -1150,20 +1137,16 @@
       window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
     }
 
+    function cardUrl() {
+      const json = JSON.stringify(packCard());
+      const hash = btoa(unescape(encodeURIComponent(json))).replace(/=+$/, "");
+      return new URL("card.html", location.href).href.split("?")[0].split("#")[0] + "?c=" + encodeURIComponent(hash);
+    }
+
     function showPreview() {
       document.getElementById("askMsg").classList.remove("show");
       document.getElementById("editMsg").classList.remove("show");
-      const to = (document.getElementById("msgTo").value || "").trim();
-      const body = (document.getElementById("msgBody").value || "").trim();
-      const from = (document.getElementById("msgFrom").value || "").trim();
-      const paper = document.getElementById("prevPaper");
-      document.getElementById("prevTo").textContent = to;
-      document.getElementById("prevBody").textContent = body;
-      document.getElementById("prevFrom").textContent = from;
-      const color = FONT_COLORS[msgColor] || FONT_COLORS[0];
-      paper.style.color = color;
-      paper.style.display = (to || body || from) ? "block" : "none";
-      document.getElementById("prevCake").src = snapshot().toDataURL("image/jpeg", 0.82);
+      document.getElementById("prevFrame").src = cardUrl() + "&preview=1";
       document.getElementById("prevMsg").classList.add("show");
     }
 
@@ -1189,6 +1172,7 @@
     };
     document.getElementById("msgSend").onclick = () => showPreview();
     document.getElementById("prevBack").onclick = () => {
+      document.getElementById("prevFrame").src = "about:blank";
       document.getElementById("prevMsg").classList.remove("show");
       document.getElementById("editMsg").classList.add("show");
     };

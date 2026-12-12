@@ -199,6 +199,9 @@
     }
     .again.show, .make.show { display: block; }
     .again { margin: 0; }
+    body.preview .designed,
+    body.preview .make { display: none !important; }
+    body.preview .stage { min-height: 100%; padding: 8px; }
     .make {
       margin: 0;
       display: none;
@@ -408,6 +411,7 @@
 
     const FONT_COLORS = ["#f0c36a", "#e23b3b", "#2f8f4e", "#ffffff", "#f08ab0"];
     const data = loadData();
+    if (new URLSearchParams(location.search).get("preview") === "1") document.body.classList.add("preview");
     const env = document.getElementById("env");
     const again = document.getElementById("again");
     const make = document.getElementById("make");
