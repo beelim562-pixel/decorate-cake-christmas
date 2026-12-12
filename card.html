@@ -235,6 +235,7 @@
       font-weight: 800;
       font-size: 20px;
       line-height: 1.5;
+      color: #2c2416;
     }
     .note.to { text-align: left; font-size: 18px; }
     .note.msg { text-align: center; margin-top: 8px; }
@@ -243,17 +244,17 @@
       opacity: 0;
       display: inline-block;
       animation: none;
+      color: #2c2416;
+      -webkit-text-fill-color: #2c2416;
     }
     .tw.on {
       opacity: 1;
-      background: linear-gradient(90deg, var(--spark), #fff8d6, var(--spark), #ffe38a, var(--spark));
-      background-size: 220% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 5px var(--spark));
-      animation: shine 1.4s linear infinite, wiggle .7s ease-in-out infinite;
+      color: #2c2416;
+      -webkit-text-fill-color: #2c2416;
+      background: none;
+      filter: none;
+      text-shadow: 0 0 8px var(--spark), 0 1px 0 #fff;
+      animation: wiggle .7s ease-in-out infinite;
     }
     @keyframes shine {
       from { background-position: 0% 50%; }
@@ -491,7 +492,7 @@
       sprinkleRaf = requestAnimationFrame(fall);
     }
 
-    const FONT_COLORS = ["#f0c36a", "#e23b3b", "#2f8f4e", "#ffffff", "#f08ab0"];
+    const FONT_COLORS = ["#c47a12", "#e23b3b", "#2f8f4e", "#ffffff", "#d45a8c"];
     const data = loadData();
     if (new URLSearchParams(location.search).get("preview") === "1") document.body.classList.add("preview");
     const env = document.getElementById("env");
