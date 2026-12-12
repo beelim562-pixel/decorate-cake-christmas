@@ -1336,7 +1336,7 @@
       const t = TASKS[taskI];
       if (!t) return;
       if (taskOk(t)) passTask();
-      else toast("Try again.");
+      else openStepTab(t, "Try again");
     };
     document.getElementById("byname").addEventListener("input", checkMission);
 
