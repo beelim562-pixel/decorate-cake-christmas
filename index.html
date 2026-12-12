@@ -312,6 +312,17 @@
     }
     .credit { font-size: 11px; color: #e8d5c4; max-width: 90%; }
     .designed { font-size: 12px; color: #e8d5c4; margin: 8px 0 0; font-weight: 700; }
+    .mascot {
+      width: 132px;
+      height: auto;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      animation: mascotBob 1.15s ease-in-out infinite;
+    }
+    @keyframes mascotBob {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-12px) rotate(4deg); }
+    }
     .pop {
       display: none;
       position: fixed;
@@ -388,6 +399,7 @@
   <audio id="bgm" src="audio/jingle-bells.mp3" loop preload="auto"></audio>
   <button id="mute" type="button" hidden>🔇</button>
   <div id="intro" class="screen">
+    <img class="mascot" src="img/santa-pixel.png" alt="Santa" width="132" height="112">
     <h1>Decorate a Cake</h1>
     <p>Christmas bakery</p>
     <p class="designed">designed by Bernice Lam</p>
