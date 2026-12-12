@@ -1366,6 +1366,8 @@
     document.getElementById("stepGo").onclick = () => {
       document.getElementById("stepPop").classList.remove("show");
       document.getElementById("stepGif").src = "";
+      advancing = false;
+      checkMission();
     };
     function passTask() {
       if (advancing) return;
@@ -1379,7 +1381,6 @@
       toast(msg);
       setTimeout(() => {
         taskI += 1;
-        advancing = false;
         if (!TASKS[taskI]) {
           missionOn = false;
           document.getElementById("missionBar").classList.remove("show");
@@ -1387,7 +1388,6 @@
           openStepTab({ text: "All done! Star Baker", level: 5, name: "Finish", gif: "img/elf-pack.gif" }, "★ You did it");
           return;
         }
-        resetCake();
         showTask();
         openStepTab(TASKS[taskI], (t.rank ? "★ " + t.rank + " · " : "★ Next · ") + "Level " + TASKS[taskI].level);
       }, 900);
